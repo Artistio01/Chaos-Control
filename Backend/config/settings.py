@@ -39,6 +39,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "rest_framework",
+    "users",
+    "tasks",
 ]
 
 MIDDLEWARE = [
@@ -75,11 +78,15 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+       "default": {
+           "ENGINE": "django.db.backends.postgresql",
+           "NAME": os.getenv("DB_NAME"),
+           "USER": os.getenv("DB_USER"),
+           "PASSWORD": os.getenv("DB_PASSWORD"),
+           "HOST": os.getenv("DB_HOST", "localhost"),
+           "PORT": os.getenv("DB_PORT", "5432"),
+       }
+   }
 
 
 # Password validation
@@ -127,3 +134,5 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+AUTH_USER_MODEL = "users.User"
