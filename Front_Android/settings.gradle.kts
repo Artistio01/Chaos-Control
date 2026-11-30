@@ -22,5 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ChaosControl"
+rootProject.name = "Chaos_Control"
 include(":app")
+ 

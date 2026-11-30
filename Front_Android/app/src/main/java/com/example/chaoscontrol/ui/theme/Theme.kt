@@ -1,4 +1,4 @@
-package com.example.chaoscontrol.ui.theme
+/*package com.example.chaoscontrol.ui.theme
 
 import android.app.Activity
 import android.os.Build
@@ -34,7 +34,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun ChaosControlTheme(
+fun Chaos_ControlTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
@@ -53,6 +53,42 @@ fun ChaosControlTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        content = content
+    )
+}
+*/
+
+package com.example.chaoscontrol.ui.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import com.example.chaoscontrol.R
+
+val AppBgColor = Color(0xFF141414)
+val CyanAccent = Color(0xFF3CD6E6)
+val FieldBgColor = Color(0xFF262626)
+val FieldBorderColor = Color(0xFF707070)
+val ErrorRed = Color(0xFFFF3B3B)
+
+val MonsterFont = FontFamily(Font(R.font.monster_friend_fore))
+val UndertaleFont = FontFamily(Font(R.font.undertale_battle_font))
+
+private val DarkColorScheme = darkColorScheme(
+    primary = CyanAccent,
+    background = AppBgColor,
+    surface = AppBgColor,
+    onBackground = Color.White,
+    onSurface = Color.White
+)
+
+@Composable
+fun ChaosControlTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = DarkColorScheme,
         content = content
     )
 }
