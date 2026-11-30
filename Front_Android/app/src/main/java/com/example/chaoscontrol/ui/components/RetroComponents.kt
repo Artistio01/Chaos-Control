@@ -16,31 +16,20 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.chaoscontrol.ui.theme.*
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.chaoscontrol.R
+
 
 @Composable
 fun ChaosLogo() {
-    // Текстовый вариант логотипа по макету (можно заменить на Image с SVG из Figma)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = "CHAOS ",
-            fontFamily = MonsterFont,
-            fontSize = 26.sp,
-            color = Color.White
-        )
-        Box(
-            modifier = Modifier
-                .background(CyanAccent)
-                .padding(horizontal = 6.dp, vertical = 2.dp)
-        ) {
-            Text(
-                text = "CTRL",
-                fontFamily = MonsterFont,
-                fontSize = 26.sp,
-                color = Color.Black
-            )
-        }
-    }
+    Image(
+        painter = painterResource(id = R.drawable.ic_logo_chaos),
+        contentDescription = "Chaos Control Logo",
+        modifier = Modifier.fillMaxWidth(0.8f)
+    )
 }
+
 
 @Composable
 fun RetroTextField(
