@@ -148,3 +148,87 @@ fun LoginScreen(
         )
     }
 }
+
+// 3. ЭКРАН РЕГИСТРАЦИИ (вариант 2 с повтором пароля)
+@Composable
+fun RegisterScreen(
+    viewModel: AuthViewModel,
+    onNavigateToLogin: () -> Unit,
+    onRegisterSuccess: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppBgColor)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Регистрация",
+            fontFamily = UndertaleFont,
+            fontSize = 30.sp,
+            color = CyanAccent
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        RetroTextField(
+            value = username,
+            onValueChange = { username = it; viewModel.clearMessages() },
+            placeholder = "имя пользователя"
+        )
+
+        RetroTextField(
+            value = password,
+            onValueChange = { password = it; viewModel.clearMessages() },
+            placeholder = "пароль",
+            isPassword = true
+        )
+
+        RetroTextField(
+            value = confirmPassword,
+            onValueChange = { confirmPassword = it; viewModel.clearMessages() },
+            placeholder = "повторите пароль",
+            isPassword = true
+        )
+
+        if (uiState.errorMessage != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = uiState.errorMessage!!,
+                fontFamily = UndertaleFont,
+                color = ErrorRed,
+                fontSize = 13.sp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            EnterButton(
+                onClick = { viewModel.register(username, password, confirmPassword, onRegisterSuccess) },
+                isLoading = uiState.isLoading
+            )
+        }
+
+        Spacer(modifier = Modifier.height(36.dp))
+
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            UnderlinedLink(
+                text = "Уже есть аккаунт?",
+                onClick = {
+                    viewModel.clearMessages()
+                    onNavigateToLogin()
+                },
+                fontSize = 15
+            )
+        }
+    }
+}
