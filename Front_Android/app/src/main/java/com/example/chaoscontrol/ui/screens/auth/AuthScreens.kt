@@ -43,3 +43,108 @@ fun WelcomeScreen(
         Spacer(modifier = Modifier.weight(0.6f))
     }
 }
+
+// 2. ЭКРАН ВХОДА (Login Screen)
+@Composable
+fun LoginScreen(
+    viewModel: AuthViewModel,
+    onNavigateToRegister: () -> Unit,
+    onLoginSuccess: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var showForgotDialog by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppBgColor)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Вход",
+            fontFamily = UndertaleFont,
+            fontSize = 32.sp,
+            color = CyanAccent
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        RetroTextField(
+            value = username,
+            onValueChange = { username = it; viewModel.clearMessages() },
+            placeholder = "имя пользователя"
+        )
+
+        RetroTextField(
+            value = password,
+            onValueChange = { password = it; viewModel.clearMessages() },
+            placeholder = "пароль",
+            isPassword = true
+        )
+
+        UnderlinedLink(
+            text = "Забыли пароль?",
+            onClick = { showForgotDialog = true },
+            fontSize = 13
+        )
+
+        if (uiState.errorMessage != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = uiState.errorMessage!!,
+                fontFamily = UndertaleFont,
+                color = ErrorRed,
+                fontSize = 13.sp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            EnterButton(
+                onClick = { viewModel.login(username, password, onLoginSuccess) },
+                isLoading = uiState.isLoading
+            )
+        }
+
+        Spacer(modifier = Modifier.height(40.dp))
+
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            UnderlinedLink(
+                text = "Нет аккаунта?",
+                onClick = {
+                    viewModel.clearMessages()
+                    onNavigateToRegister()
+                },
+                fontSize = 15
+            )
+        }
+    }
+
+    if (showForgotDialog) {
+        AlertDialog(
+            onDismissRequest = { showForgotDialog = false },
+            shape = RectangleShape,
+            containerColor = FieldBgColor,
+            title = { Text("Восстановление", fontFamily = UndertaleFont, color = CyanAccent) },
+            text = {
+                Text(
+                    "Функция сброса пароля в разработке. Для тестового входа используйте логин admin и пароль 123456.",
+                    fontFamily = UndertaleFont,
+                    color = Color.White,
+                    fontSize = 14.sp
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showForgotDialog = false }) {
+                    Text("ОК", fontFamily = MonsterFont, color = CyanAccent)
+                }
+            }
+        )
+    }
+}
