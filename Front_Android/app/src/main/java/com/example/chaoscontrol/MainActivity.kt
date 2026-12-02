@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.chaoscontrol.ui.components.UnderlinedLink
 import com.example.chaoscontrol.ui.screens.auth.*
 import com.example.chaoscontrol.ui.theme.*
+import com.example.chaoscontrol.ui.screens.tasks.TasksScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,28 +98,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         // Временный экран для проверки успешного входа (позже заменится на главный экран команды)
         composable("home") {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(AppBgColor),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Вы вошли в Chaos Control!",
-                    fontFamily = UndertaleFont,
-                    color = CyanAccent,
-                    fontSize = 20.sp
-                )
-                UnderlinedLink(
-                    text = "Выйти",
-                    onClick = {
-                        navController.navigate("welcome") {
-                            popUpTo("home") { inclusive = true }
-                        }
+            TasksScreen(
+                onLogout = {
+                    navController.navigate("welcome") {
+                        popUpTo("home") { inclusive = true }
                     }
-                )
-            }
+                }
+            )
         }
     }
 }
