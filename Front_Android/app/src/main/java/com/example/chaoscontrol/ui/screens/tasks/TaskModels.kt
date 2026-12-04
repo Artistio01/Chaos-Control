@@ -1,9 +1,10 @@
 package com.example.chaoscontrol.ui.screens.tasks
 
 enum class TaskPriority {
-    HIGH,    // Красное сердце (Задача А)
-    MEDIUM,  // Жёлтое сердце (Задача Б)
-    NONE     // Контурное сердце — приоритет не выбран (Задача В)
+    HIGH,    // Красное сердце
+    MEDIUM,  // Жёлтое сердце (0xFFFFBF00)
+    LOW,     // Бирюзовое сердце (CyanAccent)
+    NONE     // Пустое контурное сердце
 }
 
 data class TaskItem(
