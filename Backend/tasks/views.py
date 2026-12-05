@@ -8,7 +8,8 @@ class TaskViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return self.queryset.order_by("due_date", "due_time", "id")
+        queryset = Task.objects.filter(owner=self.request.user)
+        return queryset.order_by("due_date", "due_time", "id")
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
