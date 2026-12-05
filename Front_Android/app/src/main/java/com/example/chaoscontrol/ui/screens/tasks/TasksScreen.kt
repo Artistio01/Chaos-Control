@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Scaffold
 import com.example.chaoscontrol.ui.theme.AppBgColor
 import com.example.chaoscontrol.ui.theme.ChaosControlTheme
 import com.example.chaoscontrol.ui.theme.CyanAccent
@@ -21,19 +22,29 @@ fun TasksScreen(
     onLogout: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(AppBgColor)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "СПИСОК — шаг 1",
-            fontFamily = UndertaleFont,
-            color = CyanAccent,
-            fontSize = 18.sp
-        )
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = AppBgColor,
+        topBar = {
+            TaskTopBar(
+                title = "Сегодня"
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "СПИСОК — шаг 1",
+                fontFamily = UndertaleFont,
+                color = CyanAccent,
+                fontSize = 18.sp
+            )
+        }
     }
 }
 
