@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.chaoscontrol.ui.theme.CyanAccent
 import com.example.chaoscontrol.ui.theme.UndertaleFont
-
+import androidx.compose.foundation.layout.widthIn
 @Composable
 fun TaskCard(
     title: String,
@@ -87,18 +87,29 @@ fun TaskCard(
 
                 // Вторая строка: описание под квадратиком
                 if (description.isNotBlank()) {
-                    Text(
-                        text = description,
-                        color = descriptionColor,
-                        fontSize = 10.sp,
-                        lineHeight = 10.sp,
-                        fontFamily = UndertaleFont,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier
-                            .padding(top = 3.dp)
-                            .width(197.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(top = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = description,
+                            color = descriptionColor,
+                            fontSize = 10.sp,
+                            lineHeight = 10.sp,
+                            fontFamily = UndertaleFont,
+                            maxLines = 1,
+                            overflow = TextOverflow.Clip,
+                            modifier = Modifier.widthIn(max = 197.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "...",
+                            color = descriptionColor,
+                            fontSize = 10.sp,
+                            lineHeight = 10.sp,
+                            fontFamily = UndertaleFont
+                        )
+                    }
                 }
             }
 
