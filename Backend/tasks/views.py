@@ -19,8 +19,7 @@ class TaskViewSet(viewsets.ModelViewSet):
                 except serializers.ValidationError as error:
                     raise serializers.ValidationError({name: error.detail})
                 queryset = queryset.filter(**{lookup: date})
-        return queryset.order_by("due_date", "id")
-
+        return queryset.order_by("due_date", "due_time", "id")
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)

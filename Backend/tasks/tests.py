@@ -145,3 +145,19 @@ class TaskDateFilterTests(APITestCase):
         delete_response = self.client.delete(f"{self.url}{task_id}/")
         self.assertEqual(delete_response.status_code, 204)
         self.assertFalse(Task.objects.filter(id=task_id).exists())
+
+    def test_same_day_tasks_sorted_by_time(self):
+        Task.objects.create(title="Без времени", due_date="2026-12-12", owner=self.user)
+        Task.objects.create(title="Вечером", due_date="2026-12-12", due_time="15:00", owner=self.user)
+        Task.objects.create(title="Утром", due_date="2026-12-12", due_time="09:00", owner=self.user)
+
+        response = self.client.get(
+            self.url,
+            {"date_from": "2026-12-12", "date_to": "2026-12-12"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [task["title"] for task in response.data],
+            ["Утром", "Вечером", "Без времени"],
+        )
