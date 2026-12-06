@@ -24,20 +24,38 @@ import androidx.compose.ui.unit.sp
 import com.example.chaoscontrol.ui.theme.CyanAccent
 import com.example.chaoscontrol.ui.theme.UndertaleFont
 import androidx.compose.foundation.layout.widthIn
+import com.example.chaoscontrol.data.TaskPriority
+import com.example.chaoscontrol.data.Task
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
 @Composable
 fun TaskCard(
-    title: String,
-    description: String,
-    priority: TaskPriority,
-    isCompleted: Boolean,
-    deadlineDate: String?,
-    deadlineTime: String?,
+    task: Task,
     onCheckedChange: (Boolean) -> Unit,
     onPriorityClick: () -> Unit,
     onDescriptionClick: () -> Unit,
     modifier: Modifier = Modifier,
     accentColor: Color = CyanAccent
 ) {
+    val title = task.title
+    val description = task.description
+    val priority = task.priority
+    val isCompleted = task.isCompleted
+
+    val today = LocalDate.now()
+
+    val deadlineDate = when (task.dueDate) {
+        today -> "Сегодня"
+        today.plusDays(1) -> "Завтра"
+        else -> task.dueDate.format(
+            DateTimeFormatter.ofPattern("dd/MM")
+        )
+    }
+
+    val deadlineTime = task.dueTime?.format(
+        DateTimeFormatter.ofPattern("HH:mm")
+    )
     val textColor = Color(0xFFE6E6E6)
     val descriptionColor = Color(0xFFBDBDBD)
 

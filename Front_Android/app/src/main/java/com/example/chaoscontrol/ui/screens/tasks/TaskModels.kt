@@ -1,56 +1,40 @@
 package com.example.chaoscontrol.ui.screens.tasks
 
-enum class TaskPriority {
-    HIGH,    // Красное сердце
-    MEDIUM,  // Жёлтое сердце (0xFFFFBF00)
-    NONE     // Пустое контурное сердце
-}
+import com.example.chaoscontrol.data.Task
+import com.example.chaoscontrol.data.TaskPriority
+import java.time.LocalDate
+import java.time.LocalTime
 
-data class TaskItem(
-    val id: Int,
-    val title: String,
-    val description: String,
-    val deadlineDate: String? = null, // Например: "Завтра" или "24/11"
-    val deadlineTime: String? = null, // Например: "19:00" или "23:59"
-    val priority: TaskPriority = TaskPriority.NONE,
-    val isCompleted: Boolean = false
-)
-
+// Временные тестовые данные для проверки интерфейса
 val mockTasks = listOf(
-    TaskItem(
+    Task(
         id = 1,
         title = "Задача А",
-        description = "описание бла бла бла бла",
-        deadlineDate = "Завтра",
-        deadlineTime = "19:00",
-        priority = TaskPriority.HIGH,
-        isCompleted = false
+        description = "Описание задачи",
+        dueDate = LocalDate.now().plusDays(1),
+        dueTime = LocalTime.of(19, 0),
+        priority = TaskPriority.HIGH
     ),
-    TaskItem(
+    Task(
         id = 2,
         title = "Задача Б",
-        description = "описание бла бла бла бла",
-        deadlineDate = "24/11",
-        deadlineTime = "23:59",
-        priority = TaskPriority.MEDIUM,
-        isCompleted = false
+        description = "Описание задачи",
+        dueDate = LocalDate.now().plusDays(5),
+        dueTime = LocalTime.of(23, 59),
+        priority = TaskPriority.MEDIUM
     ),
-    TaskItem(
+    Task(
         id = 3,
         title = "Задача В",
-        description = "описание бла бла бла бла",
-        deadlineDate = null,
-        deadlineTime = null,
-        priority = TaskPriority.NONE,
-        isCompleted = false
+        description = "Описание задачи",
+        dueDate = LocalDate.now(),
+        priority = TaskPriority.NONE
     ),
-    TaskItem(
+    Task(
         id = 4,
         title = "Задача С",
-        description = "описание бла бла бла бла",
-        deadlineDate = null,
-        deadlineTime = null,
-        priority = TaskPriority.NONE,
-        isCompleted = true
+        description = "Описание задачи",
+        dueDate = LocalDate.now(),
+        status = "done"
     )
 )

@@ -1,7 +1,9 @@
 package com.example.chaoscontrol.data
 
 enum class TaskPriority {
-    NONE, MEDIUM, HIGH
+    HIGH,   // Красное сердце
+    MEDIUM, // Жёлтое сердце
+    NONE    // Пустое контурное сердце
 }
 
 data class CalendarEvent(

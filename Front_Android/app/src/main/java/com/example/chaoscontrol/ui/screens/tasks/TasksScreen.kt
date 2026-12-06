@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.chaoscontrol.ui.theme.AppBgColor
 import com.example.chaoscontrol.ui.theme.ChaosControlTheme
+import com.example.chaoscontrol.data.TaskPriority
 
 @Composable
 fun TasksScreen(
@@ -53,16 +54,11 @@ fun TasksScreen(
 
 
                 TaskCard(
-                    title = task.title,
-                    description = task.description,
-                    priority = task.priority,
-                    isCompleted = task.isCompleted,
-                    deadlineDate = task.deadlineDate,
-                    deadlineTime = task.deadlineTime,
+                    task = task,
                     onCheckedChange = { checked ->
                         tasks = tasks.map {
                             if (it.id == task.id) {
-                                it.copy(isCompleted = checked)
+                                it.copy(status = if (checked) "done" else "todo")
                             } else {
                                 it
                             }
