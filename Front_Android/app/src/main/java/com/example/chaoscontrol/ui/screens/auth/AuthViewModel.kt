@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.chaoscontrol.data.AuthRepository
 import com.example.chaoscontrol.data.AuthRequest
-import com.example.chaoscontrol.data.FakeAuthRepository
+import com.example.chaoscontrol.data.RemoteAuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +18,7 @@ data class AuthUiState(
 )
 
 class AuthViewModel(
-    private val repository: AuthRepository = FakeAuthRepository()
+    private val repository: AuthRepository = RemoteAuthRepository()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -55,8 +55,8 @@ class AuthViewModel(
                 _uiState.update { it.copy(errorMessage = "Заполните все поля") }
                 return
             }
-            password.length < 6 -> {
-                _uiState.update { it.copy(errorMessage = "Пароль должен быть не короче 6 символов") }
+            password.length < 8 -> {
+                _uiState.update { it.copy(errorMessage = "Пароль должен быть не короче 8 символов") }
                 return
             }
             password != confirmPassword -> {

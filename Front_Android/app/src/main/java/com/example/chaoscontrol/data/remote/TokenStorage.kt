@@ -1,11 +1,19 @@
 package com.example.chaoscontrol.data.remote
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class TokenStorage(context: Context) {
 
     private val prefs = context.applicationContext
         .getSharedPreferences("auth_tokens", Context.MODE_PRIVATE)
+    // Состояние авторизации пользователя
+    private val _isAuthorized = MutableStateFlow(
+        !getRefreshToken().isNullOrBlank()
+    )
+
+    val isAuthorized = _isAuthorized.asStateFlow()
 
     // Сохранение токенов после входа
     fun saveTokens(access: String, refresh: String) {
@@ -13,6 +21,7 @@ class TokenStorage(context: Context) {
             .putString("access_token", access)
             .putString("refresh_token", refresh)
             .apply()
+        _isAuthorized.value = true
     }
 
     // Получение access-токена
@@ -38,5 +47,6 @@ class TokenStorage(context: Context) {
             .remove("access_token")
             .remove("refresh_token")
             .apply()
+        _isAuthorized.value = false
     }
 }
