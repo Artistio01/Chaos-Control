@@ -1,0 +1,28 @@
+package com.example.chaoscontrol.data.remote
+
+import com.google.gson.annotations.SerializedName
+
+// Задача, получаемая от backend
+data class TaskDto(
+    val id: Int,
+    val title: String,
+    val description: String,
+    @SerializedName("due_date")
+    val dueDate: String,
+    @SerializedName("due_time")
+    val dueTime: String?,
+    val status: String,
+    @SerializedName("created_at")
+    val createdAt: String
+)
+
+// Запрос на создание задачи
+data class TaskCreateRequest(
+    val title: String,
+    val description: String = "",
+    @SerializedName("due_date")
+    val dueDate: String,
+    @SerializedName("due_time")
+    val dueTime: String? = null,
+    val status: String = "todo"
+)
