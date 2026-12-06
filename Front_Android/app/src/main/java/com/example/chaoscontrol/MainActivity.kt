@@ -5,20 +5,24 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.chaoscontrol.ui.screens.auth.AuthViewModel
+import com.example.chaoscontrol.ui.screens.auth.LoginScreen
+import com.example.chaoscontrol.ui.screens.auth.RegisterScreen
+import com.example.chaoscontrol.ui.screens.auth.WelcomeScreen
+import com.example.chaoscontrol.ui.screens.tasks.CalendarScreen
+import com.example.chaoscontrol.ui.theme.AppBgColor
+import com.example.chaoscontrol.ui.theme.ChaosControlTheme
+import com.example.chaoscontrol.ui.theme.CyanAccent
 import com.example.chaoscontrol.ui.components.UnderlinedLink
 import com.example.chaoscontrol.ui.screens.auth.*
 import com.example.chaoscontrol.ui.theme.*
@@ -27,7 +31,6 @@ import com.example.chaoscontrol.ui.screens.tasks.TasksScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Делаем статус-бар циановым, как на первом макете в Figma
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
                 CyanAccent.toArgb(),
@@ -73,7 +76,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     }
                 },
                 onLoginSuccess = {
-                    navController.navigate("home") {
+                    navController.navigate("calendar") {
                         popUpTo("welcome") { inclusive = true }
                     }
                 }
@@ -89,19 +92,19 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     }
                 },
                 onRegisterSuccess = {
-                    navController.navigate("home") {
+                    navController.navigate("calendar") {
                         popUpTo("welcome") { inclusive = true }
                     }
                 }
             )
         }
 
-        // Временный экран для проверки успешного входа (позже заменится на главный экран команды)
-        composable("home") {
-            TasksScreen(
-                onLogout = {
+        // Главный экран с календарем
+        composable("calendar") {
+            CalendarScreen(
+                onOpenMenu = {
                     navController.navigate("welcome") {
-                        popUpTo("home") { inclusive = true }
+                        popUpTo("calendar") { inclusive = true }
                     }
                 }
             )
