@@ -3,12 +3,14 @@ package com.example.chaoscontrol.ui.screens.tasks
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +42,9 @@ fun TaskCard(
     val descriptionColor = Color(0xFFBDBDBD)
 
     UndertaleCardBox(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(67.dp),
         isCompleted = isCompleted,
         accentColor = accentColor
     ) {
@@ -48,85 +52,97 @@ fun TaskCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PixelCheckbox(
-                checked = isCompleted,
-                onCheckedChange = onCheckedChange,
-                size = 17.dp,
-                checkedHeartColor = accentColor
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
+            // Левая часть карточки
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(
-                    text = title,
-                    color = textColor,
-                    fontSize = 14.sp,
-                    fontFamily = UndertaleFont,
-                    textDecoration = if (isCompleted) {
-                        TextDecoration.LineThrough
-                    } else {
-                        TextDecoration.None
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                // Первая строка: квадратик и название
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PixelCheckbox(
+                        checked = isCompleted,
+                        onCheckedChange = onCheckedChange,
+                        size = 19.dp,
+                        checkedHeartColor = accentColor
+                    )
 
-                Spacer(modifier = Modifier.height(3.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
 
+                    Text(
+                        text = title,
+                        color = textColor,
+                        fontSize = 14.sp,
+                        fontFamily = UndertaleFont,
+                        textDecoration = if (isCompleted) {
+                            TextDecoration.LineThrough
+                        } else {
+                            TextDecoration.None
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                // Вторая строка: описание под квадратиком
                 if (description.isNotBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = description,
-                            color = descriptionColor,
-                            fontSize = 10.sp,
-                            fontFamily = UndertaleFont,
-                            maxLines = 1,
-                            overflow = TextOverflow.Clip
-                        )
-
-                        Text(
-                            text = "...",
-                            color = descriptionColor,
-                            fontSize = 12.sp,
-                            fontFamily = UndertaleFont,
-                            modifier = Modifier
-                                .clickable {
-                                    onDescriptionClick()
-                                }
-                                .padding(start = 3.dp)
-                        )
-                    }
+                    Text(
+                        text = description,
+                        color = descriptionColor,
+                        fontSize = 10.sp,
+                        lineHeight = 10.sp,
+                        fontFamily = UndertaleFont,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
+                        modifier = Modifier
+                            .padding(top = 3.dp)
+                            .width(197.dp)
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.width(5.dp))
 
+            // Правая часть: дедлайн и сердечко
             Column(
+                modifier = Modifier.width(34.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (!deadlineDate.isNullOrBlank()) {
-                    Text(
-                        text = deadlineDate,
-                        color = textColor,
-                        fontSize = 9.sp,
-                        fontFamily = UndertaleFont
-                    )
+                Column(
+                    modifier = Modifier.size(
+                        width = 34.dp,
+                        height = 28.dp
+                    ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if (!deadlineDate.isNullOrBlank()) {
+                        Text(
+                            text = deadlineDate,
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontFamily = UndertaleFont,
+                            lineHeight = 10.sp,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+
+                    if (!deadlineTime.isNullOrBlank()) {
+                        Text(
+                            text = deadlineTime,
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontFamily = UndertaleFont,
+                            lineHeight = 10.sp,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
 
-                if (!deadlineTime.isNullOrBlank()) {
-                    Text(
-                        text = deadlineTime,
-                        color = descriptionColor,
-                        fontSize = 9.sp,
-                        fontFamily = UndertaleFont
-                    )
-                }
+                Spacer(modifier = Modifier.height(2.dp))
 
                 if (!isCompleted) {
                     PixelHeartIcon(
@@ -138,6 +154,8 @@ fun TaskCard(
                             .padding(3.dp),
                         size = 14.dp
                     )
+                } else {
+                    Spacer(modifier = Modifier.size(20.dp))
                 }
             }
         }

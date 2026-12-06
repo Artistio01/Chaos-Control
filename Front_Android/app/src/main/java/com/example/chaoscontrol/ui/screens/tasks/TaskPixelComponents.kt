@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.example.chaoscontrol.ui.theme.CyanAccent
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 
 // Пиксельное сердечко 9x8 для отображения приоритета задачи
 @Composable
@@ -134,8 +135,11 @@ fun UndertaleCardBox(
         Color(0xFF171717)
     }
 
+    val step = with(LocalDensity.current) {
+        3.dp.toPx()
+    }
+
     val cardShape = GenericShape { size, _ ->
-        val step = minOf(size.width, size.height) * 0.04f
         val w = size.width
         val h = size.height
 
