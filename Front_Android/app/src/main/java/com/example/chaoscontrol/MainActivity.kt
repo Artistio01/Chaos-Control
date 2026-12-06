@@ -23,6 +23,10 @@ import com.example.chaoscontrol.ui.screens.tasks.CalendarScreen
 import com.example.chaoscontrol.ui.theme.AppBgColor
 import com.example.chaoscontrol.ui.theme.ChaosControlTheme
 import com.example.chaoscontrol.ui.theme.CyanAccent
+import com.example.chaoscontrol.ui.components.UnderlinedLink
+import com.example.chaoscontrol.ui.screens.auth.*
+import com.example.chaoscontrol.ui.theme.*
+import com.example.chaoscontrol.ui.screens.tasks.TasksScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
