@@ -1,5 +1,7 @@
 package com.example.chaoscontrol.ui.screens.tasks
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -15,16 +18,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.chaoscontrol.R
 import com.example.chaoscontrol.ui.theme.UndertaleFont
-import androidx.compose.foundation.shape.GenericShape
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.ui.text.font.FontWeight
+
+private val HeaderLineColor = Color(0xFFE6E6E6)
+private val ActiveTabFill = Color(0xFF42E8E0)
+private val ActiveTabText = Color(0xFF121212)
 
 @Composable
 fun TaskTopBar(
@@ -37,15 +42,16 @@ fun TaskTopBar(
     onTabSelected: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val tabs = listOf("СПИСОК", "КАЛЕНДАРЬ", "КАНБАН", "ДИАГРАММА")
+    val tabShape = steppedTabShape(step = 6f)
+
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
-        val tabs = listOf("СПИСОК", "КАЛЕНДАРЬ", "КАНБАН", "ДИАГРАММА")
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -60,33 +66,36 @@ fun TaskTopBar(
                     Box(
                         modifier = Modifier
                             .size(5.dp)
-                            .background(Color(0xFFE6E6E6))
+                            .background(HeaderLineColor)
                     )
                 }
             }
 
             tabs.forEachIndexed { index, label ->
                 val isSelected = index == selectedTabIndex
-                val bgColor = if (isSelected) Color(0xFF42E8E0) else Color.Transparent
-                val textColor = if (isSelected) Color(0xFF121212) else Color(0xFFE6E6E6)
-                val tabShape = steppedTabShape()
+                val bgColor = if (isSelected) ActiveTabFill else Color.Transparent
+                val textColor = if (isSelected) ActiveTabText else HeaderLineColor
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .background(bgColor, shape = tabShape)
-                        .border(width = 1.5.dp, color = Color(0xFFE6E6E6), shape = tabShape)
+                        .border(width = 1.5.dp, color = HeaderLineColor, shape = tabShape)
                         .clickable { onTabSelected(index) }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                        .padding(vertical = 8.dp, horizontal = 3.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = label,
                         color = textColor,
                         fontSize = 11.sp,
+                        lineHeight = 11.sp,
+                        letterSpacing = 0.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = UndertaleFont,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -94,19 +103,22 @@ fun TaskTopBar(
 
         HorizontalDivider(
             thickness = 1.5.dp,
-            color = Color(0xFFE6E6E6)
+            color = HeaderLineColor
         )
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = title,
-                color = Color(0xFFE6E6E6),
+                color = HeaderLineColor,
                 fontSize = 22.sp,
+                lineHeight = 22.sp,
+                letterSpacing = 0.sp,
                 fontFamily = UndertaleFont
             )
 
@@ -159,8 +171,8 @@ fun TaskTopBar(
         }
 
         HorizontalDivider(
-            thickness = 1.dp,
-            color = Color(0xFFE6E6E6)
+            thickness = 1.5.dp,
+            color = HeaderLineColor
         )
     }
 }
