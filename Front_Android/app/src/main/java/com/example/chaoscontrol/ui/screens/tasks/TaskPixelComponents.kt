@@ -17,13 +17,16 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.chaoscontrol.ui.theme.CyanAccent
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.graphics.Shape
 
 // Пиксельное сердечко 9x8 для отображения приоритета задачи
 @Composable
 fun PixelHeartIcon(
     priority: TaskPriority,
     modifier: Modifier = Modifier,
-    size: Dp = 15.dp
+    size: Dp = 15.dp,
+    heartColorOverride: Color? = null
 ) {
     // 1 = заливка, 2 = белый контур (для пустого сердечка)
     val filledGrid = listOf(
@@ -48,14 +51,19 @@ fun PixelHeartIcon(
         "000010000"
     )
 
-    val heartColor = when (priority) {
-        TaskPriority.HIGH -> Color(0xFFFF0000)   // Красное сердце
-        TaskPriority.MEDIUM -> Color(0xFFFFBF00) // Жёлтое сердце
-        TaskPriority.LOW -> Color(0xFF1FE3E0)    // Бирюзовое сердце
-        TaskPriority.NONE -> Color.White         // Белый контур
+    val heartColor = heartColorOverride ?: when (priority) {
+        TaskPriority.HIGH -> Color(0xFFFF0000)
+        TaskPriority.MEDIUM -> Color(0xFFFFBF00)
+        TaskPriority.NONE -> Color.White
     }
 
-    val grid = if (priority == TaskPriority.NONE) outlineGrid else filledGrid
+    val grid = if (
+        priority == TaskPriority.NONE && heartColorOverride == null
+    ) {
+        outlineGrid
+    } else {
+        filledGrid
+    }
 
     Canvas(modifier = modifier.size(size)) {
         val cols = 9f
@@ -85,7 +93,7 @@ fun PixelCheckbox(
     modifier: Modifier = Modifier,
     size: Dp = 19.dp,
     borderWidth: Dp = 2.dp,
-    borderColor: Color = Color.White,
+    borderColor: Color = Color(0xFFE6E6E6),
     checkedHeartColor: Color = CyanAccent
 ) {
     Box(
@@ -97,14 +105,16 @@ fun PixelCheckbox(
     ) {
         if (checked) {
             PixelHeartIcon(
-                priority = TaskPriority.LOW,
-                size = 13.dp
+                priority = TaskPriority.NONE,
+                size = 13.dp,
+                heartColorOverride = checkedHeartColor
             )
         }
     }
 }
 
 // Карточка-контейнер со строгой прямоугольной белой рамкой в стиле Undertale
+
 @Composable
 fun UndertaleCardBox(
     modifier: Modifier = Modifier,
@@ -112,14 +122,53 @@ fun UndertaleCardBox(
     accentColor: Color = CyanAccent,
     content: @Composable () -> Unit
 ) {
-    val borderColor = if (isCompleted) accentColor else Color(0xFFE6E6E6)
-    val backgroundColor = if (isCompleted) accentColor.copy(alpha = 0.15f) else Color(0xFF171717)
+    val borderColor = if (isCompleted) {
+        accentColor
+    } else {
+        Color(0xFFE6E6E6)
+    }
+
+    val backgroundColor = if (isCompleted) {
+        accentColor.copy(alpha = 0.15f)
+    } else {
+        Color(0xFF171717)
+    }
+
+    val cardShape = GenericShape { size, _ ->
+        val step = minOf(size.width, size.height) * 0.04f
+        val w = size.width
+        val h = size.height
+
+        moveTo(step, 0f)
+        lineTo(w - step, 0f)
+        lineTo(w - step, step)
+        lineTo(w, step)
+
+        lineTo(w, h - step)
+        lineTo(w - step, h - step)
+        lineTo(w - step, h)
+
+        lineTo(step, h)
+        lineTo(step, h - step)
+        lineTo(0f, h - step)
+
+        lineTo(0f, step)
+        lineTo(step, step)
+        close()
+    }
 
     Box(
         modifier = modifier
-            .background(backgroundColor, RectangleShape)
-            .border(2.dp, borderColor, RectangleShape)
-            .padding(12.dp)
+            .background(backgroundColor, cardShape)
+            .border(
+                width = 2.dp,
+                color = borderColor,
+                shape = cardShape
+            )
+            .padding(
+                horizontal = 9.dp,
+                vertical = 8.dp
+            )
     ) {
         content()
     }
