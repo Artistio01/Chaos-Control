@@ -21,55 +21,53 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.chaoscontrol.data.CalendarEvent
+import com.example.chaoscontrol.data.Task
+import java.time.LocalDate
+import java.time.LocalTime
 import com.example.chaoscontrol.data.TaskPriority
 import com.example.chaoscontrol.ui.components.RetroTextField
 import com.example.chaoscontrol.ui.theme.*
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun CalendarScreen(
     onOpenMenu: () -> Unit = {},
     onSelectTab: (String) -> Unit = {}
 ) {
-    // Тестовые события по макету из Figma и комментариям тимлида
+    // Временные тестовые задачи календаря
     var events by remember {
         mutableStateOf(
             listOf(
-                CalendarEvent(
+                Task(
                     id = 1,
-                    title = "Пары / Школа",
-                    description = "Жёсткое расписание (не двигается)",
-                    startHour = 9,
-                    durationHours = 3,
-                    isSchedule = true
-                ),
-                CalendarEvent(
-                    id = 2,
                     title = "Задача А",
                     description = "Сделать экран календаря",
-                    startHour = 13,
-                    durationHours = 2,
-                    isSchedule = false,
-                    priority = TaskPriority.HIGH,
-                    isUrgent = true // Горит огонек (< 3 часов)
+                    dueDate = LocalDate.now(),
+                    dueTime = LocalTime.of(13, 0),
+                    priority = TaskPriority.HIGH
                 ),
-                CalendarEvent(
-                    id = 3,
+                Task(
+                    id = 2,
                     title = "Задача Б",
                     description = "Созвон с командой",
-                    startHour = 16,
-                    durationHours = 1,
-                    isSchedule = false,
+                    dueDate = LocalDate.now(),
+                    dueTime = LocalTime.of(16, 0),
                     priority = TaskPriority.MEDIUM
+                ),
+                Task(
+                    id = 3,
+                    title = "Задача В",
+                    description = "Задача без точного времени",
+                    dueDate = LocalDate.now()
                 )
             )
         )
     }
 
-    var editingEvent by remember { mutableStateOf<CalendarEvent?>(null) }
+    var editingEvent by remember { mutableStateOf<Task?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
 
-    val hours = (9..19).toList() // Сетка с 9:00 до 19:00 как на макете
+    val hours = (0..23).toList()
     val hourHeight = 68.dp
 
     Scaffold(
@@ -104,6 +102,57 @@ fun CalendarScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
+            // Задачи без указанного времени
+            val tasksWithoutTime = events.filter {
+                it.dueDate == LocalDate.now() && it.dueTime == null
+            }
+
+            if (tasksWithoutTime.isNotEmpty()) {
+
+                Text(
+                    text = "БЕЗ ВРЕМЕНИ",
+                    fontFamily = UndertaleFont,
+                    fontSize = 13.sp,
+                    color = CyanAccent
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                tasksWithoutTime.forEach { event ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(2.dp, Color.White)
+                            .clickable { editingEvent = event }
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = event.title,
+                            fontFamily = UndertaleFont,
+                            fontSize = 15.sp,
+                            color = Color.White,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        if (event.priority != TaskPriority.NONE) {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                contentDescription = "Приоритет",
+                                tint = if (event.priority == TaskPriority.HIGH)
+                                    Color(0xFFFF2A2A)
+                                else Color(0xFFFFD600),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
             Box(modifier = Modifier.fillMaxWidth()) {
                 // 1. Фоновая сетка часов (линии и время слева)
                 Column {
@@ -131,16 +180,23 @@ fun CalendarScreen(
                 }
 
                 // 2. Поверх сетки рисуем блоки расписания и задач
-                events.forEach { event ->
-                    val offsetTop = hourHeight * (event.startHour - 9) + 8.dp
-                    val blockHeight = hourHeight * event.durationHours - 4.dp
+                events.filter {
+                    it.dueDate == LocalDate.now() && it.dueTime != null
+                }.forEach { event ->
 
-                    // По комментарию тимлида: бирюзовый полупрозрачный — расписание, чёрный с рамкой — задача
-                    val bgColor = if (event.isSchedule) CyanAccent.copy(alpha = 0.25f) else AppBgColor
-                    val borderColor = when {
-                        event.isSchedule -> CyanAccent
-                        event.isUrgent -> CyanAccent
-                        else -> Color.White
+                    val time = event.dueTime!!
+
+                    val offsetTop = hourHeight *
+                            (time.hour + time.minute / 60f) + 8.dp
+
+                    val blockHeight = hourHeight - 4.dp
+
+                    val bgColor = AppBgColor
+
+                    val borderColor = if (event.isUrgent) {
+                        CyanAccent
+                    } else {
+                        Color.White
                     }
 
                     Row(
@@ -161,14 +217,14 @@ fun CalendarScreen(
                                     text = event.title,
                                     fontFamily = UndertaleFont,
                                     fontSize = 15.sp,
-                                    color = if (event.isSchedule) CyanAccent else Color.White
+                                    color = Color.White
                                 )
-                                if (event.isUrgent && !event.isSchedule) {
+                                if (event.isUrgent) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(text = "🔥", fontSize = 13.sp)
                                 }
                             }
-                            if (event.description.isNotBlank() && event.durationHours >= 2) {
+                            if (event.description.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = event.description,
@@ -179,7 +235,7 @@ fun CalendarScreen(
                             }
                         }
 
-                        if (!event.isSchedule && event.priority != TaskPriority.NONE) {
+                        if (event.priority != TaskPriority.NONE) {
                             Icon(
                                 imageVector = Icons.Filled.Favorite,
                                 contentDescription = null,
@@ -210,7 +266,8 @@ fun CalendarScreen(
     if (showCreateDialog) {
         CalendarEventDialog(
             dialogTitle = "Новая запись",
-            initial = CalendarEvent(id = 0, title = "", startHour = 12, durationHours = 1),
+            initial = Task(id = 0, title = "", dueDate = LocalDate.now(),
+                dueTime = null),
             onDismiss = { showCreateDialog = false },
             onSave = { created ->
                 if (created.title.isNotBlank()) {
@@ -226,57 +283,140 @@ fun CalendarScreen(
 @Composable
 private fun CalendarEventDialog(
     dialogTitle: String,
-    initial: CalendarEvent,
+    initial: Task,
     onDismiss: () -> Unit,
-    onSave: (CalendarEvent) -> Unit
+    onSave: (Task) -> Unit
 ) {
     var title by remember { mutableStateOf(initial.title) }
     var desc by remember { mutableStateOf(initial.description) }
-    var hourText by remember { mutableStateOf(initial.startHour.toString()) }
-    var durationText by remember { mutableStateOf(initial.durationHours.toString()) }
-    var isSchedule by remember { mutableStateOf(initial.isSchedule) }
+
+    var dateText by remember {
+        mutableStateOf(initial.dueDate.toString())
+    }
+
+    var timeText by remember {
+        mutableStateOf(
+            initial.dueTime?.format(
+                DateTimeFormatter.ofPattern("HH:mm")
+            ).orEmpty()
+        )
+    }
+
+    var errorMessage by remember {
+        mutableStateOf<String?>(null)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RectangleShape,
         containerColor = FieldBgColor,
-        title = { Text(dialogTitle, fontFamily = UndertaleFont, color = CyanAccent, fontSize = 20.sp) },
+
+        title = {
+            Text(
+                text = dialogTitle,
+                fontFamily = UndertaleFont,
+                color = CyanAccent,
+                fontSize = 20.sp
+            )
+        },
+
         text = {
-            Column {
-                RetroTextField(value = title, onValueChange = { title = it }, placeholder = "название")
-                RetroTextField(value = desc, onValueChange = { desc = it }, placeholder = "описание")
-                RetroTextField(value = hourText, onValueChange = { hourText = it }, placeholder = "час начала (9-19)")
-                RetroTextField(value = durationText, onValueChange = { durationText = it }, placeholder = "длительность (часов)")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = isSchedule,
-                        onCheckedChange = { isSchedule = it },
-                        colors = CheckboxDefaults.colors(checkedColor = CyanAccent)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                RetroTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    placeholder = "название"
+                )
+
+                RetroTextField(
+                    value = desc,
+                    onValueChange = { desc = it },
+                    placeholder = "описание"
+                )
+
+                RetroTextField(
+                    value = dateText,
+                    onValueChange = { dateText = it },
+                    placeholder = "дата (ГГГГ-ММ-ДД)"
+                )
+
+                RetroTextField(
+                    value = timeText,
+                    onValueChange = { timeText = it },
+                    placeholder = "время (ЧЧ:ММ, необязательно)"
+                )
+
+                errorMessage?.let {
+                    Text(
+                        text = it,
+                        color = Color(0xFFFF5555),
+                        fontFamily = UndertaleFont,
+                        fontSize = 12.sp
                     )
-                    Text("Это жёсткое расписание", fontFamily = UndertaleFont, color = Color.White, fontSize = 13.sp)
                 }
             }
         },
+
         confirmButton = {
-            TextButton(onClick = {
-                val start = hourText.toIntOrNull()?.coerceIn(9, 19) ?: 12
-                val dur = durationText.toIntOrNull()?.coerceIn(1, 20 - start) ?: 1
-                onSave(
-                    initial.copy(
-                        title = title,
-                        description = desc,
-                        startHour = start,
-                        durationHours = dur,
-                        isSchedule = isSchedule
-                    )
+            TextButton(
+                onClick = {
+                    val date = runCatching {
+                        LocalDate.parse(dateText.trim())
+                    }.getOrNull()
+
+                    val time = if (timeText.isBlank()) {
+                        null
+                    } else {
+                        runCatching {
+                            LocalTime.parse(timeText.trim())
+                        }.getOrNull()
+                    }
+
+                    when {
+                        title.isBlank() -> {
+                            errorMessage = "Введите название"
+                        }
+
+                        date == null -> {
+                            errorMessage = "Некорректная дата"
+                        }
+
+                        timeText.isNotBlank() && time == null -> {
+                            errorMessage = "Некорректное время"
+                        }
+
+                        else -> {
+                            onSave(
+                                initial.copy(
+                                    title = title.trim(),
+                                    description = desc,
+                                    dueDate = date,
+                                    dueTime = time
+                                )
+                            )
+                        }
+                    }
+                }
+            ) {
+                Text(
+                    text = "СОХРАНИТЬ",
+                    fontFamily = MonsterFont,
+                    color = CyanAccent,
+                    fontSize = 12.sp
                 )
-            }) {
-                Text("СОХРАНИТЬ", fontFamily = MonsterFont, color = CyanAccent, fontSize = 12.sp)
             }
         },
+
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("ОТМЕНА", fontFamily = UndertaleFont, color = Color.Gray, fontSize = 13.sp)
+                Text(
+                    text = "ОТМЕНА",
+                    fontFamily = UndertaleFont,
+                    color = Color.Gray,
+                    fontSize = 13.sp
+                )
             }
         }
     )
