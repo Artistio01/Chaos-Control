@@ -1,0 +1,71 @@
+package com.example.chaoscontrol.data
+
+import com.example.chaoscontrol.data.remote.ApiService
+import com.example.chaoscontrol.data.remote.RetrofitClient
+import com.example.chaoscontrol.data.remote.TaskCreateRequest
+import java.time.LocalDate
+import retrofit2.HttpException
+
+class TaskRepository(
+    private val api: ApiService = RetrofitClient.api
+) {
+
+    // Получение задач с сервера
+    suspend fun getTasks(
+        dateFrom: LocalDate? = null,
+        dateTo: LocalDate? = null
+    ): List<Task> {
+        return api.getTasks(
+            dateFrom = dateFrom?.toString(),
+            dateTo = dateTo?.toString()
+        ).map { it.toTask() }
+    }
+
+    // Создание задачи
+    suspend fun createTask(task: Task): Task {
+        val request = TaskCreateRequest(
+            title = task.title,
+            description = task.description,
+            dueDate = task.dueDate.toString(),
+            dueTime = task.dueTime?.toString(),
+            status = task.status
+        )
+
+        return api.createTask(request).toTask()
+    }
+
+    // Редактирование задачи
+    suspend fun updateTask(task: Task): Task {
+        val body = mapOf(
+            "title" to task.title,
+            "description" to task.description,
+            "due_date" to task.dueDate.toString(),
+            "due_time" to task.dueTime?.toString(),
+            "status" to task.status
+        )
+
+        return api.updateTask(task.id, body).toTask()
+    }
+
+    // Изменение статуса выполнения
+    suspend fun setCompleted(
+        id: Int,
+        completed: Boolean
+    ): Task {
+        val status = if (completed) "done" else "todo"
+
+        return api.updateTask(
+            id,
+            mapOf("status" to status)
+        ).toTask()
+    }
+
+    // Удаление задачи
+    suspend fun deleteTask(id: Int) {
+        val response = api.deleteTask(id)
+
+        if (!response.isSuccessful) {
+            throw HttpException(response)
+        }
+    }
+}
