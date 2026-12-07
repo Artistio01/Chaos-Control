@@ -32,7 +32,8 @@ import com.example.chaoscontrol.ui.theme.UndertaleFont
 fun TasksScreen(
     onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
-    tasksViewModel: TasksViewModel = viewModel()
+    tasksViewModel: TasksViewModel = viewModel(),
+    onSelectTab: (String) -> Unit = {}
 ) {
     val uiState by tasksViewModel.uiState.collectAsState()
     val tasks = uiState.tasks
@@ -51,9 +52,13 @@ fun TasksScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBgColor,
         topBar = {
-            TaskTopBar(
-                title = "Сегодня"
-            )
+            Column {
+                ChaosTopTabsBar(
+                    selectedTab = "СПИСОК",
+                    onMenuClick = onLogout,
+                    onTabClick = onSelectTab
+                )
+            }
         }
     ) { innerPadding ->
 

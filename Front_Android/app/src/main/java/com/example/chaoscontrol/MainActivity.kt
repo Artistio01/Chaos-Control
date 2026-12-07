@@ -68,13 +68,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
 // Возврат на экран входа при истечении сессии
     LaunchedEffect(isAuthorized) {
+        val route = navController.currentDestination?.route
+
         if (!isAuthorized &&
-            navController.currentDestination?.route == "calendar"
+            (route == "calendar" || route == "tasks")
         ) {
             navController.navigate("login") {
-                popUpTo("calendar") {
-                    inclusive = true
-                }
+                popUpTo(route!!) { inclusive = true }
                 launchSingleTop = true
             }
         }
@@ -124,15 +124,41 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             )
         }
 
-        // Главный экран с календарем
         composable("calendar") {
             CalendarScreen(
                 onOpenMenu = {
-                    // Удаляем токены при выходе из аккаунта
                     RetrofitClient.tokenStorage.clearTokens()
 
                     navController.navigate("welcome") {
                         popUpTo("calendar") { inclusive = true }
+                    }
+                },
+                onSelectTab = { tab ->
+                    if (tab == "СПИСОК") {
+                        navController.navigate("tasks") {
+                            popUpTo("calendar") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
+
+        composable("tasks") {
+            TasksScreen(
+                onLogout = {
+                    RetrofitClient.tokenStorage.clearTokens()
+
+                    navController.navigate("welcome") {
+                        popUpTo("tasks") { inclusive = true }
+                    }
+                },
+                onSelectTab = { tab ->
+                    if (tab == "КАЛЕНДАРЬ") {
+                        navController.navigate("calendar") {
+                            popUpTo("tasks") { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 }
             )
