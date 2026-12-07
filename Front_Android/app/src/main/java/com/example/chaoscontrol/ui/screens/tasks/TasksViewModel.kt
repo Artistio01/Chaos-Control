@@ -51,17 +51,37 @@ class TasksViewModel(
     }
 
     // Создание задачи
-    fun createTask(task: Task) {
+    fun createTask(
+        task: Task,
+        onSuccess: () -> Unit = {}
+    ) {
         execute {
             repository.createTask(task)
+            onSuccess()
             refreshTasks()
         }
     }
 
     // Редактирование задачи
-    fun updateTask(task: Task) {
+    fun updateTask(
+        task: Task,
+        onSuccess: () -> Unit = {}
+    ) {
         execute {
             repository.updateTask(task)
+            onSuccess()
+            refreshTasks()
+        }
+    }
+
+    // Удаление задачи
+    fun deleteTask(
+        id: Int,
+        onSuccess: () -> Unit = {}
+    ) {
+        execute {
+            repository.deleteTask(id)
+            onSuccess()
             refreshTasks()
         }
     }
@@ -74,13 +94,6 @@ class TasksViewModel(
         }
     }
 
-    // Удаление задачи
-    fun deleteTask(id: Int) {
-        execute {
-            repository.deleteTask(id)
-            refreshTasks()
-        }
-    }
 
     // Повторная загрузка с текущим фильтром
     private suspend fun refreshTasks() {

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.chaoscontrol.data.Task
 import java.time.LocalDate
 import java.time.LocalTime
@@ -32,35 +33,30 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun CalendarScreen(
     onOpenMenu: () -> Unit = {},
-    onSelectTab: (String) -> Unit = {}
+    onSelectTab: (String) -> Unit = {},
+    tasksViewModel: TasksViewModel = viewModel()
 ) {
-    // Временные тестовые задачи календаря
-    var events by remember {
-        mutableStateOf(
-            listOf(
-                Task(
-                    id = 1,
-                    title = "Задача А",
-                    description = "Сделать экран календаря",
-                    dueDate = LocalDate.now(),
-                    dueTime = LocalTime.of(13, 0),
-                    priority = TaskPriority.HIGH
-                ),
-                Task(
-                    id = 2,
-                    title = "Задача Б",
-                    description = "Созвон с командой",
-                    dueDate = LocalDate.now(),
-                    dueTime = LocalTime.of(16, 0),
-                    priority = TaskPriority.MEDIUM
-                ),
-                Task(
-                    id = 3,
-                    title = "Задача В",
-                    description = "Задача без точного времени",
-                    dueDate = LocalDate.now()
-                )
-            )
+    val uiState by tasksViewModel.uiState.collectAsState()
+    val events = uiState.tasks
+
+// Выбранная дата календаря
+    var selectedDate by remember {
+        mutableStateOf(LocalDate.now())
+    }
+
+// Загрузка задач за выбранный месяц
+    LaunchedEffect(
+        selectedDate.year,
+        selectedDate.monthValue
+    ) {
+        val firstDay = selectedDate.withDayOfMonth(1)
+        val lastDay = selectedDate.withDayOfMonth(
+            selectedDate.lengthOfMonth()
+        )
+
+        tasksViewModel.loadTasks(
+            from = firstDay,
+            to = lastDay
         )
     }
 
@@ -82,7 +78,9 @@ fun CalendarScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showCreateDialog = true },
+                onClick = { if (!uiState.isLoading) {
+                    showCreateDialog = true
+                } },
                 containerColor = CyanAccent,
                 contentColor = Color.Black,
                 shape = CutCornerShape(6.dp)
@@ -102,9 +100,90 @@ fun CalendarScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = {
+                        selectedDate = selectedDate.minusDays(1)
+                    },
+                    enabled = !uiState.isLoading
+                ) {
+                    Text(
+                        text = "<",
+                        fontFamily = UndertaleFont,
+                        color = CyanAccent,
+                        fontSize = 20.sp
+                    )
+                }
+
+                Text(
+                    text = selectedDate.format(
+                        DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                    ),
+                    fontFamily = UndertaleFont,
+                    color = Color.White,
+                    fontSize = 16.sp
+                )
+
+                TextButton(
+                    onClick = {
+                        selectedDate = selectedDate.plusDays(1)
+                    },
+                    enabled = !uiState.isLoading
+                ) {
+                    Text(
+                        text = ">",
+                        fontFamily = UndertaleFont,
+                        color = CyanAccent,
+                        fontSize = 20.sp
+                    )
+                }
+            }
+            // Загрузка задач
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    color = CyanAccent,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(8.dp)
+                )
+            }
+
+// Ошибка подключения к backend
+            uiState.errorMessage?.let { message ->
+                Text(
+                    text = message,
+                    color = Color(0xFFFF5555),
+                    fontFamily = UndertaleFont,
+                    fontSize = 13.sp
+                )
+
+                TextButton(
+                    onClick = {
+                        tasksViewModel.loadTasks(
+                            from = selectedDate.withDayOfMonth(1),
+                            to = selectedDate.withDayOfMonth(
+                                selectedDate.lengthOfMonth()
+                            )
+                        )
+                    },
+                    enabled = !uiState.isLoading
+                ) {
+                    Text(
+                        text = "ПОВТОРИТЬ",
+                        fontFamily = UndertaleFont,
+                        color = CyanAccent
+                    )
+                }
+            }
             // Задачи без указанного времени
             val tasksWithoutTime = events.filter {
-                it.dueDate == LocalDate.now() && it.dueTime == null
+                it.dueDate == selectedDate && it.dueTime == null
             }
 
             if (tasksWithoutTime.isNotEmpty()) {
@@ -123,7 +202,9 @@ fun CalendarScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .border(2.dp, Color.White)
-                            .clickable { editingEvent = event }
+                            .clickable(enabled = !uiState.isLoading) {
+                                editingEvent = event
+                            }
                             .padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -181,7 +262,7 @@ fun CalendarScreen(
 
                 // 2. Поверх сетки рисуем блоки расписания и задач
                 events.filter {
-                    it.dueDate == LocalDate.now() && it.dueTime != null
+                    it.dueDate == selectedDate && it.dueTime != null
                 }.forEach { event ->
 
                     val time = event.dueTime!!
@@ -206,7 +287,9 @@ fun CalendarScreen(
                             .height(blockHeight)
                             .background(bgColor, RectangleShape)
                             .border(2.dp, borderColor, RectangleShape)
-                            .clickable { editingEvent = event } // 1 нажатие -> редактирование
+                            .clickable(enabled = !uiState.isLoading) {
+                                editingEvent = event
+                            } // 1 нажатие -> редактирование
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Top
@@ -253,11 +336,21 @@ fun CalendarScreen(
     if (editingEvent != null) {
         CalendarEventDialog(
             dialogTitle = "Редактировать",
+            isLoading = uiState.isLoading,
+            serverError = uiState.errorMessage,
             initial = editingEvent!!,
             onDismiss = { editingEvent = null },
             onSave = { updated ->
-                events = events.map { if (it.id == updated.id) updated else it }
-                editingEvent = null
+                tasksViewModel.updateTask(updated) {
+                    editingEvent = null
+                }
+            },
+            onDelete = {
+                editingEvent?.let { task ->
+                    tasksViewModel.deleteTask(task.id) {
+                        editingEvent = null
+                    }
+                }
             }
         )
     }
@@ -266,15 +359,21 @@ fun CalendarScreen(
     if (showCreateDialog) {
         CalendarEventDialog(
             dialogTitle = "Новая запись",
-            initial = Task(id = 0, title = "", dueDate = LocalDate.now(),
-                dueTime = null),
-            onDismiss = { showCreateDialog = false },
-            onSave = { created ->
-                if (created.title.isNotBlank()) {
-                    val nextId = (events.maxOfOrNull { it.id } ?: 0) + 1
-                    events = events + created.copy(id = nextId)
-                }
+            isLoading = uiState.isLoading,
+            serverError = uiState.errorMessage,
+            initial = Task(
+                id = 0,
+                title = "",
+                dueDate = selectedDate,
+                dueTime = null
+            ),
+            onDismiss = {
                 showCreateDialog = false
+            },
+            onSave = { created ->
+                tasksViewModel.createTask(created) {
+                    showCreateDialog = false
+                }
             }
         )
     }
@@ -285,7 +384,10 @@ private fun CalendarEventDialog(
     dialogTitle: String,
     initial: Task,
     onDismiss: () -> Unit,
-    onSave: (Task) -> Unit
+    onSave: (Task) -> Unit,
+    onDelete: (() -> Unit)? = null,
+    isLoading: Boolean = false,
+    serverError: String? = null
 ) {
     var title by remember { mutableStateOf(initial.title) }
     var desc by remember { mutableStateOf(initial.description) }
@@ -306,8 +408,14 @@ private fun CalendarEventDialog(
         mutableStateOf<String?>(null)
     }
 
+    var showDeleteConfirmation by remember {
+        mutableStateOf(false)
+    }
+
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!isLoading) onDismiss()
+        },
         shape = RectangleShape,
         containerColor = FieldBgColor,
 
@@ -348,7 +456,7 @@ private fun CalendarEventDialog(
                     placeholder = "время (ЧЧ:ММ, необязательно)"
                 )
 
-                errorMessage?.let {
+                (errorMessage ?: serverError)?.let {
                     Text(
                         text = it,
                         color = Color(0xFFFF5555),
@@ -361,6 +469,7 @@ private fun CalendarEventDialog(
 
         confirmButton = {
             TextButton(
+                enabled = !isLoading,
                 onClick = {
                     val date = runCatching {
                         LocalDate.parse(dateText.trim())
@@ -401,7 +510,7 @@ private fun CalendarEventDialog(
                 }
             ) {
                 Text(
-                    text = "СОХРАНИТЬ",
+                    text = if (isLoading) "СОХРАНЕНИЕ..." else "СОХРАНИТЬ",
                     fontFamily = MonsterFont,
                     color = CyanAccent,
                     fontSize = 12.sp
@@ -410,16 +519,95 @@ private fun CalendarEventDialog(
         },
 
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = "ОТМЕНА",
-                    fontFamily = UndertaleFont,
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
+            Row {
+                if (onDelete != null) {
+
+                    TextButton(
+                        enabled = !isLoading,
+                        onClick = {
+                            showDeleteConfirmation = true
+                        }
+                    ) {
+                        Text(
+                            text = "УДАЛИТЬ",
+                            fontFamily = UndertaleFont,
+                            color = Color(0xFFFF5555),
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+
+                TextButton(enabled = !isLoading, onClick = onDismiss) {
+                    Text(
+                        text = "ОТМЕНА",
+                        fontFamily = UndertaleFont,
+                        color = Color.Gray,
+                        fontSize = 13.sp
+                    )
+                }
             }
         }
     )
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!isLoading) {
+                    showDeleteConfirmation = false
+                }
+            },
+            shape = RectangleShape,
+            containerColor = FieldBgColor,
+
+            title = {
+                Text(
+                    text = "Удалить задачу?",
+                    fontFamily = UndertaleFont,
+                    color = Color.White
+                )
+            },
+
+            text = {
+                Text(
+                    text = "Это действие нельзя отменить",
+                    fontFamily = UndertaleFont,
+                    color = Color.Gray
+                )
+            },
+
+            confirmButton = {
+
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        showDeleteConfirmation = false
+                        onDelete?.invoke()
+                    }
+                ) {
+                    Text(
+                        text = "УДАЛИТЬ",
+                        fontFamily = UndertaleFont,
+                        color = Color(0xFFFF5555)
+                    )
+                }
+            },
+
+            dismissButton = {
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        showDeleteConfirmation = false
+                    }
+                ) {
+                    Text(
+                        text = "ОТМЕНА",
+                        fontFamily = UndertaleFont,
+                        color = CyanAccent
+                    )
+                }
+            }
+        )
+    }
+
 }
 
 @Composable
