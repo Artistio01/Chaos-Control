@@ -78,6 +78,7 @@ Access действует 60 минут, refresh 7 дней.
 | `due_time` | время `ЧЧ:ММ` или `ЧЧ:ММ:СС` | можно не отправлять |
 | `status` | `todo`, `in_progress`, `done` | по умолчанию `todo` |
 | `created_at` | дата и время с часовым поясом | назначает сервер |
+| `priority` | `none`, `medium`, `high` | по умолчанию `none` |
 
 Статусы: `todo` — к выполнению, `in_progress` — в работе, `done` — готово.
 
