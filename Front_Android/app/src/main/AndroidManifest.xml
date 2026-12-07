@@ -7,8 +7,6 @@
     <!-- Разрешение HTTP на этапе разработки, когда backend перейдёт на HTTPS, это разрешение нужно будет убрать (1ая строка в application) -->
     <application
 
-        android:usesCleartextTraffic="true"
-
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
