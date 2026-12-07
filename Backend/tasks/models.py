@@ -3,6 +3,11 @@ from django.db import models
 
 # Create your models here.
 class Task(models.Model):
+    class Priority(models.TextChoices):
+        NONE = "none", "Нет"
+        MEDIUM = "medium", "Средний"
+        HIGH = "high", "Высокий"
+
     class Status(models.TextChoices):
         TODO = "todo", "К выполнению"
         IN_PROGRESS = "in_progress", "В работе"
@@ -14,6 +19,9 @@ class Task(models.Model):
     due_time = models.TimeField(null=True, blank=True)
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.TODO
+    )
+    priority = models.CharField(
+        max_length=10, choices=Priority.choices, default=Priority.NONE
     )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,

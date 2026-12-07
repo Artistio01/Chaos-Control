@@ -161,3 +161,38 @@ class TaskDateFilterTests(APITestCase):
             [task["title"] for task in response.data],
             ["Утром", "Вечером", "Без времени"],
         )
+
+class TaskPriorityTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="priouser",
+            password="testpassword123",
+        )
+        self.client.force_authenticate(self.user)
+        self.list_url = reverse("task-list")
+
+    def test_default_priority_is_none(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Без приоритета", "due_date": "2026-12-10"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["priority"], "none")
+
+    def test_create_with_high_priority(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Важная", "due_date": "2026-12-10", "priority": "high"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["priority"], "high")
+
+    def test_invalid_priority_returns_400(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Ошибка", "due_date": "2026-12-10", "priority": "urgent"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
