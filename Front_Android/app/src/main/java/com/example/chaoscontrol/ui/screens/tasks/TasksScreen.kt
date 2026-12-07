@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,14 +19,27 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.chaoscontrol.ui.theme.AppBgColor
 import com.example.chaoscontrol.ui.theme.ChaosControlTheme
+import com.example.chaoscontrol.data.TaskPriority
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import com.example.chaoscontrol.ui.theme.CyanAccent
+import com.example.chaoscontrol.ui.theme.UndertaleFont
 
 @Composable
 fun TasksScreen(
     onLogout: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tasksViewModel: TasksViewModel = viewModel(),
+    onSelectTab: (String) -> Unit = {}
 ) {
-    var tasks by remember {
-        mutableStateOf(mockTasks)
+    val uiState by tasksViewModel.uiState.collectAsState()
+    val tasks = uiState.tasks
+
+    LaunchedEffect(Unit) {
+        tasksViewModel.loadTasks()
     }
     var selectedDescription by remember {
         mutableStateOf("")
@@ -36,9 +52,13 @@ fun TasksScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBgColor,
         topBar = {
-            TaskTopBar(
-                title = "Сегодня"
-            )
+            Column {
+                ChaosTopTabsBar(
+                    selectedTab = "СПИСОК",
+                    onMenuClick = onLogout,
+                    onTabClick = onSelectTab
+                )
+            }
         }
     ) { innerPadding ->
 
@@ -48,41 +68,59 @@ fun TasksScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
+
         ) {
-            tasks.sortedBy { it.isCompleted }.forEach { task ->
+            // Состояние загрузки
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    color = CyanAccent
+                )
+            }
+
+// Ошибка при обращении к серверу
+            uiState.errorMessage?.let { message ->
+                Text(
+                    text = message,
+                    color = Color(0xFFFF5555),
+                    fontFamily = UndertaleFont,
+                    fontSize = 13.sp
+                )
+
+                TextButton(
+                    onClick = { tasksViewModel.loadTasks() }
+                ) {
+                    Text(
+                        text = "ПОВТОРИТЬ",
+                        color = CyanAccent,
+                        fontFamily = UndertaleFont,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+
+// Пустой список задач
+            if (!uiState.isLoading &&
+                uiState.errorMessage == null &&
+                tasks.isEmpty()
+            ) {
+                Text(
+                    text = "Задач пока нет",
+                    color = Color.Gray,
+                    fontFamily = UndertaleFont,
+                    fontSize = 14.sp
+                )
+            }
+            tasks.forEach { task ->
 
 
                 TaskCard(
-                    title = task.title,
-                    description = task.description,
-                    priority = task.priority,
-                    isCompleted = task.isCompleted,
-                    deadlineDate = task.deadlineDate,
-                    deadlineTime = task.deadlineTime,
+                    task = task,
                     onCheckedChange = { checked ->
-                        tasks = tasks.map {
-                            if (it.id == task.id) {
-                                it.copy(isCompleted = checked)
-                            } else {
-                                it
-                            }
-                        }
+                        tasksViewModel.setCompleted(task.id, checked)
                     },
 
                     onPriorityClick = {
-                        val nextPriority = when (task.priority) {
-                            TaskPriority.HIGH -> TaskPriority.MEDIUM
-                            TaskPriority.MEDIUM -> TaskPriority.NONE
-                            TaskPriority.NONE -> TaskPriority.HIGH
-                        }
-
-                        tasks = tasks.map {
-                            if (it.id == task.id) {
-                                it.copy(priority = nextPriority)
-                            } else {
-                                it
-                            }
-                        }
+                        // Приоритет пока не поддерживается backend
                     },
 
                     onDescriptionClick = {

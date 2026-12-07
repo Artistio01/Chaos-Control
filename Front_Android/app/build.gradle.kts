@@ -61,4 +61,10 @@ dependencies {
     // 3. Retrofit + Gson для схемы тимлида (сбор JSON -> server -> JSON)
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+    // icons не работало
+    implementation("androidx.compose.material:material-icons-core")
+
+    // OkHttp для авторизации и перехвата запросов к backend
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

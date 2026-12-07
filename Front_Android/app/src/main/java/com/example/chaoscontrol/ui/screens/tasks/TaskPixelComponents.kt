@@ -20,6 +20,8 @@ import com.example.chaoscontrol.ui.theme.CyanAccent
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
+import com.example.chaoscontrol.data.TaskPriority
+
 
 // Пиксельное сердечко 9x8 для отображения приоритета задачи
 @Composable
