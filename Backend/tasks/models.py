@@ -5,6 +5,7 @@ from django.db import models
 class Task(models.Model):
     class Priority(models.TextChoices):
         NONE = "none", "Нет"
+        LOW = "low", "Низкий"
         MEDIUM = "medium", "Средний"
         HIGH = "high", "Высокий"
 

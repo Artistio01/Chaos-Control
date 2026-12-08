@@ -264,3 +264,12 @@ class TaskEndTimeTests(APITestCase):
         good = self.client.patch(url, {"due_end_time": "12:00"}, format="json")
         self.assertEqual(good.status_code, 200)
         self.assertEqual(good.json()["due_end_time"], "12:00:00")
+
+    def test_create_with_low_priority(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Несрочная", "due_date": "2026-12-10", "priority": "low"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["priority"], "low")
