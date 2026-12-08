@@ -57,6 +57,7 @@ fun PixelHeartIcon(
     val heartColor = heartColorOverride ?: when (priority) {
         TaskPriority.HIGH -> Color(0xFFFF0000)
         TaskPriority.MEDIUM -> Color(0xFFFFBF00)
+        TaskPriority.LOW -> Color(0xFF45CC61)
         TaskPriority.NONE -> Color.White
     }
 

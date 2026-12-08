@@ -29,7 +29,8 @@ class TaskRepository(
             dueDate = task.dueDate.toString(),
             dueTime = task.dueTime?.toString(),
             dueEndTime = task.dueEndTime?.toString(),
-            status = task.status
+            status = task.status,
+            priority = task.priority.apiValue
         )
 
         return api.createTask(request).toTask()
@@ -43,7 +44,8 @@ class TaskRepository(
             "due_date" to task.dueDate.toString(),
             "due_time" to task.dueTime?.toString(),
             "due_end_time" to task.dueEndTime?.toString(),
-            "status" to task.status
+            "status" to task.status,
+            "priority" to task.priority.apiValue
         )
 
         return api.updateTask(task.id, body).toTask()
@@ -59,6 +61,17 @@ class TaskRepository(
         return api.updateTask(
             id,
             mapOf("status" to status)
+        ).toTask()
+    }
+
+    // Изменение приоритета задачи
+    suspend fun setPriority(
+        id: Int,
+        priority: TaskPriority
+    ): Task {
+        return api.updateTask(
+            id,
+            mapOf("priority" to priority.apiValue)
         ).toTask()
     }
 

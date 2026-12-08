@@ -120,7 +120,10 @@ fun TasksScreen(
                     },
 
                     onPriorityClick = {
-                        // Приоритет пока не поддерживается backend
+                        tasksViewModel.setPriority(
+                            task.id,
+                            task.priority.next()
+                        )
                     },
 
                     onDescriptionClick = {

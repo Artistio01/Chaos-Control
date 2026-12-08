@@ -1,5 +1,6 @@
 package com.example.chaoscontrol.ui.screens.tasks
 
+import com.example.chaoscontrol.data.TaskPriority
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.chaoscontrol.data.Task
@@ -90,6 +91,14 @@ class TasksViewModel(
     fun setCompleted(id: Int, completed: Boolean) {
         execute {
             repository.setCompleted(id, completed)
+            refreshTasks()
+        }
+    }
+
+    // Изменение приоритета задачи
+    fun setPriority(id: Int, priority: TaskPriority) {
+        execute {
+            repository.setPriority(id, priority)
             refreshTasks()
         }
     }

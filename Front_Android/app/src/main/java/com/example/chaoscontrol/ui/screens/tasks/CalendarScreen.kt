@@ -504,6 +504,9 @@ private fun CalendarEventDialog(
 ) {
     var title by remember { mutableStateOf(initial.title) }
     var desc by remember { mutableStateOf(initial.description) }
+    var priority by remember {
+        mutableStateOf(initial.priority)
+    }
 
     var dateText by remember {
         mutableStateOf(initial.dueDate.toString())
@@ -583,6 +586,40 @@ private fun CalendarEventDialog(
                     placeholder = "конец (ЧЧ:ММ)"
                 )
 
+                Text(
+                    text = "Приоритет",
+                    fontFamily = UndertaleFont,
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TaskPriority.entries.forEach { item ->
+                        Box(
+                            modifier = Modifier
+                                .border(
+                                    width = 2.dp,
+                                    color = if (priority == item)
+                                        CyanAccent else Color.Transparent
+                                )
+                                .clickable(enabled = !isLoading) {
+                                    priority = item
+                                }
+                                .padding(10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PixelHeartIcon(
+                                priority = item,
+                                size = 22.dp
+                            )
+                        }
+                    }
+                }
+
                 (errorMessage ?: serverError)?.let {
                     Text(
                         text = it,
@@ -650,7 +687,8 @@ private fun CalendarEventDialog(
                                     description = desc,
                                     dueDate = date,
                                     dueTime = time,
-                                    dueEndTime = endTime
+                                    dueEndTime = endTime,
+                                    priority = priority
                                 )
                             )
                         }
