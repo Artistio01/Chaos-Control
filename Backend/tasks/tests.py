@@ -196,3 +196,71 @@ class TaskPriorityTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 400)
+
+class TaskEndTimeTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="endtimeuser",
+            password="testpassword123",
+        )
+        self.client.force_authenticate(self.user)
+        self.list_url = reverse("task-list")
+
+    def test_create_with_end_time(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Пара", "due_date": "2026-12-10",
+             "due_time": "10:00", "due_end_time": "11:30"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["due_end_time"], "11:30:00")
+
+    def test_end_time_defaults_to_null(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Без конца", "due_date": "2026-12-10", "due_time": "10:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(response.json()["due_end_time"])
+
+    def test_end_before_start_returns_400(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Ошибка", "due_date": "2026-12-10",
+             "due_time": "12:00", "due_end_time": "11:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_end_equal_to_start_returns_400(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Ошибка", "due_date": "2026-12-10",
+             "due_time": "12:00", "due_end_time": "12:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_end_without_start_returns_400(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Ошибка", "due_date": "2026-12-10", "due_end_time": "12:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_patch_end_time_checks_saved_start(self):
+        task = Task.objects.create(
+            title="Задача", due_date="2026-12-10",
+            due_time="10:00", owner=self.user,
+        )
+        url = f"{self.list_url}{task.id}/"
+
+        bad = self.client.patch(url, {"due_end_time": "09:00"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+
+        good = self.client.patch(url, {"due_end_time": "12:00"}, format="json")
+        self.assertEqual(good.status_code, 200)
+        self.assertEqual(good.json()["due_end_time"], "12:00:00")

@@ -17,6 +17,8 @@ class Task(models.Model):
     description = models.TextField(blank=True)
     due_date = models.DateField()
     due_time = models.TimeField(null=True, blank=True)
+    due_end_time = models.TimeField(null=True, blank=True)
+    
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.TODO
     )
