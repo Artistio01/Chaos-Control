@@ -237,7 +237,10 @@ fun CalendarScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                val availableWidth = maxWidth - 60.dp
                 // 1. Фоновая сетка часов (линии и время слева)
                 Column {
                     hours.forEach { hour ->
@@ -267,9 +270,21 @@ fun CalendarScreen(
                 }
 
                 // 2. Поверх сетки рисуем блоки расписания и задач
-                events.filter {
+                val dayEvents = events.filter {
                     it.dueDate == selectedDate && it.dueTime != null
-                }.forEach { event ->
+                }
+
+                val placements = calculateTaskPlacements(
+                    dayEvents,
+                    hourHeight.value
+                )
+
+                placements.forEach { placement ->
+
+                    val event = placement.task
+
+                    val columnWidth =
+                        availableWidth / placement.columnCount.toFloat()
 
                     val time = event.dueTime!!
 
@@ -296,8 +311,13 @@ fun CalendarScreen(
 
                     Row(
                         modifier = Modifier
-                            .padding(start = 56.dp, end = 4.dp, top = offsetTop)
-                            .fillMaxWidth()
+                            .padding(
+                                start = 56.dp + columnWidth * placement.column.toFloat(),
+                                top = offsetTop
+                            )
+                            .width(
+                                (columnWidth - 4.dp).coerceAtLeast(1.dp)
+                            )
                             .height(blockHeight)
                             .background(bgColor, RectangleShape)
                             .border(2.dp, borderColor, RectangleShape)
@@ -391,6 +411,85 @@ fun CalendarScreen(
             }
         )
     }
+}
+
+private data class CalendarTaskPlacement(
+    val task: Task,
+    val column: Int,
+    val columnCount: Int
+)
+
+// Распределение пересекающихся задач по колонкам
+private fun calculateTaskPlacements(
+    tasks: List<Task>,
+    hourHeightDp: Float
+): List<CalendarTaskPlacement> {
+
+    val sortedTasks = tasks
+        .filter { it.dueTime != null }
+        .sortedBy { it.dueTime }
+
+    val result = mutableListOf<CalendarTaskPlacement>()
+
+    val group = mutableListOf<Pair<Task, Int>>()
+    val columnEnds = mutableListOf<Float>()
+
+    fun finishGroup() {
+        val count = columnEnds.size
+
+        group.forEach { (task, column) ->
+            result.add(
+                CalendarTaskPlacement(
+                    task = task,
+                    column = column,
+                    columnCount = count
+                )
+            )
+        }
+
+        group.clear()
+        columnEnds.clear()
+    }
+
+    sortedTasks.forEach { task ->
+
+        val time = task.dueTime!!
+
+        val start = time.hour * 60f + time.minute
+
+        val duration = task.dueEndTime?.let {
+            Duration.between(time, it).toMinutes()
+        } ?: 60L
+
+        val height = (
+                hourHeightDp * duration / 60f - 4f
+                ).coerceAtLeast(12f)
+
+        val end = start + height / hourHeightDp * 60f
+
+        if (group.isNotEmpty() &&
+            start >= columnEnds.maxOrNull()!!
+        ) {
+            finishGroup()
+        }
+
+        var column = columnEnds.indexOfFirst {
+            it <= start
+        }
+
+        if (column == -1) {
+            column = columnEnds.size
+            columnEnds.add(end)
+        } else {
+            columnEnds[column] = end
+        }
+
+        group.add(task to column)
+    }
+
+    finishGroup()
+
+    return result
 }
 
 @Composable
