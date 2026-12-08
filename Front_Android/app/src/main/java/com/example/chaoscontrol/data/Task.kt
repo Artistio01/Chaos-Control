@@ -11,6 +11,7 @@ data class Task(
     val description: String = "",
     val dueDate: LocalDate,
     val dueTime: LocalTime? = null,
+    val dueEndTime: LocalTime? = null,
     val status: String = "todo",
     val priority: TaskPriority = TaskPriority.NONE
 ) {

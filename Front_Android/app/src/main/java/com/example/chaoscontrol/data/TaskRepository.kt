@@ -28,6 +28,7 @@ class TaskRepository(
             description = task.description,
             dueDate = task.dueDate.toString(),
             dueTime = task.dueTime?.toString(),
+            dueEndTime = task.dueEndTime?.toString(),
             status = task.status
         )
 
@@ -41,6 +42,7 @@ class TaskRepository(
             "description" to task.description,
             "due_date" to task.dueDate.toString(),
             "due_time" to task.dueTime?.toString(),
+            "due_end_time" to task.dueEndTime?.toString(),
             "status" to task.status
         )
 
