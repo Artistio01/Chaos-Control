@@ -29,6 +29,7 @@ import com.example.chaoscontrol.data.TaskPriority
 import com.example.chaoscontrol.ui.components.RetroTextField
 import com.example.chaoscontrol.ui.theme.*
 import java.time.format.DateTimeFormatter
+import java.time.Duration
 
 @Composable
 fun CalendarScreen(
@@ -270,7 +271,15 @@ fun CalendarScreen(
                     val offsetTop = hourHeight *
                             (time.hour + time.minute / 60f) + 8.dp
 
-                    val blockHeight = hourHeight - 4.dp
+                    // Рассчитываем продолжительность задачи в минутах
+                    val durationMinutes = event.dueEndTime?.let { endTime ->
+                        Duration.between(time, endTime).toMinutes()
+                    } ?: 60L
+
+                    // Высота блока пропорциональна продолжительности
+                    val blockHeight = (
+                            hourHeight * (durationMinutes / 60f) - 4.dp
+                            ).coerceAtLeast(12.dp)
 
                     val bgColor = AppBgColor
 
@@ -404,6 +413,14 @@ private fun CalendarEventDialog(
         )
     }
 
+    var endTimeText by remember {
+        mutableStateOf(
+            initial.dueEndTime?.format(
+                DateTimeFormatter.ofPattern("HH:mm")
+            ).orEmpty()
+        )
+    }
+
     var errorMessage by remember {
         mutableStateOf<String?>(null)
     }
@@ -453,7 +470,13 @@ private fun CalendarEventDialog(
                 RetroTextField(
                     value = timeText,
                     onValueChange = { timeText = it },
-                    placeholder = "время (ЧЧ:ММ, необязательно)"
+                    placeholder = "начало (ЧЧ:ММ)"
+                )
+
+                RetroTextField(
+                    value = endTimeText,
+                    onValueChange = { endTimeText = it },
+                    placeholder = "конец (ЧЧ:ММ)"
                 )
 
                 (errorMessage ?: serverError)?.let {
@@ -483,6 +506,14 @@ private fun CalendarEventDialog(
                         }.getOrNull()
                     }
 
+                    val endTime = if (endTimeText.isBlank()) {
+                        null
+                    } else {
+                        runCatching {
+                            LocalTime.parse(endTimeText.trim())
+                        }.getOrNull()
+                    }
+
                     when {
                         title.isBlank() -> {
                             errorMessage = "Введите название"
@@ -496,13 +527,26 @@ private fun CalendarEventDialog(
                             errorMessage = "Некорректное время"
                         }
 
+                        endTimeText.isNotBlank() && endTime == null -> {
+                            errorMessage = "Некорректное время окончания"
+                        }
+
+                        endTime != null && time == null -> {
+                            errorMessage = "Укажите время начала"
+                        }
+
+                        endTime != null && time != null && !endTime.isAfter(time) -> {
+                            errorMessage = "Конец должен быть позже начала"
+                        }
+
                         else -> {
                             onSave(
                                 initial.copy(
                                     title = title.trim(),
                                     description = desc,
                                     dueDate = date,
-                                    dueTime = time
+                                    dueTime = time,
+                                    dueEndTime = endTime
                                 )
                             )
                         }

@@ -11,6 +11,8 @@ data class TaskDto(
     val dueDate: String,
     @SerializedName("due_time")
     val dueTime: String?,
+    @SerializedName("due_end_time")
+    val dueEndTime: String? = null,
     val status: String,
     @SerializedName("created_at")
     val createdAt: String
@@ -24,5 +26,7 @@ data class TaskCreateRequest(
     val dueDate: String,
     @SerializedName("due_time")
     val dueTime: String? = null,
+    @SerializedName("due_end_time")
+    val dueEndTime: String? = null,
     val status: String = "todo"
 )

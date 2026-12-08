@@ -53,9 +53,12 @@ fun TaskCard(
         )
     }
 
-    val deadlineTime = task.dueTime?.format(
-        DateTimeFormatter.ofPattern("HH:mm")
-    )
+    val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+    val deadlineTime = (
+            task.dueEndTime ?: task.dueTime
+            )?.format(timeFormatter)
+
     val textColor = Color(0xFFE6E6E6)
     val descriptionColor = Color(0xFFBDBDBD)
 
