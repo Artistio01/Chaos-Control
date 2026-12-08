@@ -37,15 +37,13 @@ import java.time.Duration
 fun CalendarScreen(
     onOpenMenu: () -> Unit = {},
     onSelectTab: (String) -> Unit = {},
-    tasksViewModel: TasksViewModel = viewModel()
+    tasksViewModel: TasksViewModel = viewModel(),
+    selectedDate: LocalDate = LocalDate.now(),
+    onDateChange: (LocalDate) -> Unit = {}
 ) {
     val uiState by tasksViewModel.uiState.collectAsState()
     val events = uiState.tasks
 
-// Выбранная дата календаря
-    var selectedDate by remember {
-        mutableStateOf(LocalDate.now())
-    }
 
 // Загрузка задач за выбранный месяц
     LaunchedEffect(
@@ -112,7 +110,7 @@ fun CalendarScreen(
             ) {
                 TextButton(
                     onClick = {
-                        selectedDate = selectedDate.minusDays(1)
+                        onDateChange(selectedDate.minusDays(1))
                     },
                     enabled = !uiState.isLoading
                 ) {
@@ -135,7 +133,7 @@ fun CalendarScreen(
 
                 TextButton(
                     onClick = {
-                        selectedDate = selectedDate.plusDays(1)
+                        onDateChange(selectedDate.plusDays(1))
                     },
                     enabled = !uiState.isLoading
                 ) {
