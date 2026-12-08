@@ -19,14 +19,17 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.IntOffset
 import com.example.chaoscontrol.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.ColorMatrix
 import com.example.chaoscontrol.ui.theme.CyanAccent
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import com.example.chaoscontrol.data.TaskPriority
+
 
 
 //Pixel heart
@@ -70,6 +73,58 @@ fun PixelHeartIcon(
             } else {
                 ColorFilter.tint(heartColor)
             },
+            filterQuality = FilterQuality.None
+        )
+    }
+}
+
+@Composable
+fun PixelFlameIcon(
+    isOverdue: Boolean = false,
+    modifier: Modifier = Modifier,
+    size: Dp = 28.dp
+) {
+    val bitmap = ImageBitmap.imageResource(
+        R.drawable.pixel_flame
+    )
+
+    val flameColorFilter = if (isOverdue) {
+        ColorFilter.colorMatrix(
+            ColorMatrix().apply {
+                setToSaturation(0f)
+            }
+        )
+    } else {
+        null
+    }
+
+    val colorFilter = if (isOverdue) {
+        ColorFilter.colorMatrix(
+            ColorMatrix().apply {
+                setToSaturation(0f)
+            }
+        )
+    } else {
+        null
+    }
+
+    Canvas(modifier = modifier.size(size)) {
+        val scale = minOf(
+            this.size.width / bitmap.width,
+            this.size.height / bitmap.height
+        )
+
+        val imageWidth = (bitmap.width * scale).toInt()
+        val imageHeight = (bitmap.height * scale).toInt()
+
+        drawImage(
+            image = bitmap,
+            dstSize = IntSize(imageWidth, imageHeight),
+            dstOffset = IntOffset(
+                ((this.size.width - imageWidth) / 2).toInt(),
+                ((this.size.height - imageHeight) / 2).toInt()
+            ),
+            colorFilter = colorFilter,
             filterQuality = FilterQuality.None
         )
     }

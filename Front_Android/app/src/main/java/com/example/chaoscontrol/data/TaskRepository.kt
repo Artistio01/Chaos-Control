@@ -29,6 +29,8 @@ class TaskRepository(
             dueDate = task.dueDate.toString(),
             dueTime = task.dueTime?.toString(),
             dueEndTime = task.dueEndTime?.toString(),
+            deadline = task.deadline?.toString(),
+            deadlineTime = task.deadlineTime?.toString(),
             status = task.status,
             priority = task.priority.apiValue
         )
@@ -44,6 +46,8 @@ class TaskRepository(
             "due_date" to task.dueDate.toString(),
             "due_time" to task.dueTime?.toString(),
             "due_end_time" to task.dueEndTime?.toString(),
+            "deadline" to task.deadline?.toString(),
+            "deadline_time" to task.deadlineTime?.toString(),
             "status" to task.status,
             "priority" to task.priority.apiValue
         )
