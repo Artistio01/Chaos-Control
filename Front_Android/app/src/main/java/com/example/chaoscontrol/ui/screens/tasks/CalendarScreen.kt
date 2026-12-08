@@ -220,13 +220,10 @@ fun CalendarScreen(
                         )
 
                         if (event.priority != TaskPriority.NONE) {
-                            Icon(
-                                imageVector = Icons.Filled.Favorite,
-                                contentDescription = "Приоритет",
-                                tint = if (event.priority == TaskPriority.HIGH)
-                                    Color(0xFFFF2A2A)
-                                else Color(0xFFFFD600),
-                                modifier = Modifier.size(16.dp)
+                            PixelHeartIcon(
+                                priority = event.priority,
+                                modifier = Modifier.offset(y = 4.dp),
+                                size = 16.dp
                             )
                         }
                     }
@@ -353,11 +350,10 @@ fun CalendarScreen(
                         }
 
                         if (event.priority != TaskPriority.NONE) {
-                            Icon(
-                                imageVector = Icons.Filled.Favorite,
-                                contentDescription = null,
-                                tint = if (event.priority == TaskPriority.HIGH) Color(0xFFFF2A2A) else Color(0xFFFFD600),
-                                modifier = Modifier.size(16.dp)
+                            PixelHeartIcon(
+                                priority = event.priority,
+                                modifier = Modifier.offset(y = 4.dp),
+                                size = 16.dp
                             )
                         }
                     }

@@ -14,6 +14,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntSize
+import com.example.chaoscontrol.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.chaoscontrol.ui.theme.CyanAccent
@@ -23,7 +29,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.example.chaoscontrol.data.TaskPriority
 
 
-// Пиксельное сердечко 9x8 для отображения приоритета задачи
+//Pixel heart
 @Composable
 fun PixelHeartIcon(
     priority: TaskPriority,
@@ -31,29 +37,6 @@ fun PixelHeartIcon(
     size: Dp = 15.dp,
     heartColorOverride: Color? = null
 ) {
-    // 1 = заливка, 2 = белый контур (для пустого сердечка)
-    val filledGrid = listOf(
-        "011000110",
-        "111101111",
-        "111111111",
-        "111111111",
-        "011111110",
-        "001111100",
-        "000111000",
-        "000010000"
-    )
-
-    val outlineGrid = listOf(
-        "011000110",
-        "100101001",
-        "100010001",
-        "100000001",
-        "010000010",
-        "001000100",
-        "000101000",
-        "000010000"
-    )
-
     val heartColor = heartColorOverride ?: when (priority) {
         TaskPriority.HIGH -> Color(0xFFFF0000)
         TaskPriority.MEDIUM -> Color(0xFFFFBF00)
@@ -61,31 +44,34 @@ fun PixelHeartIcon(
         TaskPriority.NONE -> Color.White
     }
 
-    val grid = if (
-        priority == TaskPriority.NONE && heartColorOverride == null
+    val imageId = if (
+        priority == TaskPriority.NONE &&
+        heartColorOverride == null
     ) {
-        outlineGrid
+        R.drawable.pixel_heart_outline
     } else {
-        filledGrid
+        R.drawable.pixel_heart
     }
 
-    Canvas(modifier = modifier.size(size)) {
-        val cols = 9f
-        val rows = 8f
-        val pixelW = this.size.width / cols
-        val pixelH = this.size.height / rows
+    val bitmap = ImageBitmap.imageResource(imageId)
 
-        for (r in grid.indices) {
-            for (c in grid[r].indices) {
-                if (grid[r][c] == '1') {
-                    drawRect(
-                        color = heartColor,
-                        topLeft = Offset(c * pixelW, r * pixelH),
-                        size = Size(pixelW + 0.5f, pixelH + 0.5f)
-                    )
-                }
-            }
-        }
+    Canvas(modifier = modifier.size(size)) {
+        drawImage(
+            image = bitmap,
+            dstSize = IntSize(
+                width = this.size.width.toInt(),
+                height = this.size.height.toInt()
+            ),
+            colorFilter = if (
+                priority == TaskPriority.NONE &&
+                heartColorOverride == null
+            ) {
+                null
+            } else {
+                ColorFilter.tint(heartColor)
+            },
+            filterQuality = FilterQuality.None
+        )
     }
 }
 
