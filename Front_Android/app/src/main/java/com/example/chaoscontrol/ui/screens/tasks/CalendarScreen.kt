@@ -9,16 +9,18 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Canvas
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -245,11 +247,14 @@ fun CalendarScreen(
                             verticalAlignment = Alignment.Top
                         ) {
                             Text(
-                                text = String.format("%02d:00", hour),
-                                fontFamily = UndertaleFont,
-                                fontSize = 12.sp,
-                                color = Color.Gray,
-                                modifier = Modifier.width(52.dp)
+                                text = "$hour:00",
+                                fontFamily = MonsterFont,
+                                fontSize = 10.sp,
+                                color = CyanAccent,
+                                modifier = Modifier.padding(
+                                    start = 4.dp,
+                                    top = 4.dp
+                                ).offset(x = (-8).dp, y = (-6).dp)
                             )
                             HorizontalDivider(
                                 modifier = Modifier.padding(top = 8.dp),
@@ -511,7 +516,7 @@ private fun CalendarEventDialog(
             ) {
                 Text(
                     text = if (isLoading) "СОХРАНЕНИЕ..." else "СОХРАНИТЬ",
-                    fontFamily = MonsterFont,
+                    fontFamily = UndertaleFont,
                     color = CyanAccent,
                     fontSize = 12.sp
                 )
@@ -626,11 +631,32 @@ fun ChaosTopTabsBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onMenuClick) {
-            Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.MoreVert,
-                contentDescription = "Меню",
-                tint = Color.White
-            )
+            Canvas(modifier = Modifier.size(18.dp)) {
+                val pixels = listOf(
+                    "000100000",
+                    "001100000",
+                    "011000000",
+                    "111111111",
+                    "111111111",
+                    "011000000",
+                    "001100000",
+                    "000100000"
+                )
+
+                val pixel = size.width / 9f
+
+                pixels.forEachIndexed { y, row ->
+                    row.forEachIndexed { x, value ->
+                        if (value == '1') {
+                            drawRect(
+                                color = CyanAccent,
+                                topLeft = Offset(x * pixel, y * pixel),
+                                size = Size(pixel, pixel)
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         Row(
