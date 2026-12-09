@@ -113,3 +113,10 @@ class AuthTests(APITestCase):
     def test_health_without_login(self):
         response = self.client.get(self.health_url)
         self.assertEqual(response.status_code, 200)
+
+    def test_register_weak_password_returns_password_error(self):
+        data = self.data.copy()
+        data["password"] = "12345678"
+        response = self.client.post(self.register_url, data)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password", response.json())

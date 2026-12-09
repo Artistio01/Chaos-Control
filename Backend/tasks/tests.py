@@ -196,3 +196,149 @@ class TaskPriorityTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 400)
+
+class TaskEndTimeTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="endtimeuser",
+            password="testpassword123",
+        )
+        self.client.force_authenticate(self.user)
+        self.list_url = reverse("task-list")
+
+    def test_create_with_end_time(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Пара", "due_date": "2026-12-10",
+             "due_time": "10:00", "due_end_time": "11:30"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["due_end_time"], "11:30:00")
+
+    def test_end_time_defaults_to_null(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Без конца", "due_date": "2026-12-10", "due_time": "10:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(response.json()["due_end_time"])
+
+    def test_end_before_start_returns_400(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Ошибка", "due_date": "2026-12-10",
+             "due_time": "12:00", "due_end_time": "11:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_end_equal_to_start_returns_400(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Ошибка", "due_date": "2026-12-10",
+             "due_time": "12:00", "due_end_time": "12:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_end_without_start_returns_400(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Ошибка", "due_date": "2026-12-10", "due_end_time": "12:00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_patch_end_time_checks_saved_start(self):
+        task = Task.objects.create(
+            title="Задача", due_date="2026-12-10",
+            due_time="10:00", owner=self.user,
+        )
+        url = f"{self.list_url}{task.id}/"
+
+        bad = self.client.patch(url, {"due_end_time": "09:00"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+
+        good = self.client.patch(url, {"due_end_time": "12:00"}, format="json")
+        self.assertEqual(good.status_code, 200)
+        self.assertEqual(good.json()["due_end_time"], "12:00:00")
+
+    def test_create_with_low_priority(self):
+        response = self.client.post(
+            self.list_url,
+            {"title": "Несрочная", "due_date": "2026-12-10", "priority": "low"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["priority"], "low")
+
+    def test_create_with_deadline_time(self):
+        response = self.client.post("/api/v1/tasks/", {
+            "title": "Домашка",
+            "due_date": "2026-12-09",
+            "due_time": "12:00",
+            "due_end_time": "13:00",
+            "deadline": "2026-12-10",
+            "deadline_time": "18:00",
+        }, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["deadline_time"], "18:00:00")
+
+    def test_deadline_time_without_date(self):
+        response = self.client.post("/api/v1/tasks/", {
+            "title": "Домашка",
+            "due_date": "2026-12-09",
+            "deadline_time": "18:00",
+        }, format="json")
+        self.assertEqual(response.status_code, 400)
+
+class TaskStrictDateTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="datetester", password="testpassword123"
+        )
+        self.client.force_authenticate(self.user)
+        self.url = reverse("task-list")
+
+    def test_create_without_leading_zero_returns_400(self):
+        response = self.client.post(
+            self.url, {"title": "QA", "due_date": "2026-12-9"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("due_date", response.data)
+
+    def test_deadline_without_leading_zero_returns_400(self):
+        response = self.client.post(
+            self.url,
+            {"title": "QA", "due_date": "2026-12-09", "deadline": "2026-12-1"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("deadline", response.data)
+
+    def test_filter_without_leading_zero_returns_400(self):
+        response = self.client.get(self.url, {"date_from": "2026-12-9"})
+        self.assertEqual(response.status_code, 400)
+        response = self.client.get(self.url, {"date_to": "2026-1-31"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_padded_dates_still_work(self):
+        response = self.client.post(
+            self.url,
+            {"title": "QA", "due_date": "2026-12-09", "deadline": "2026-12-11"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        response = self.client.get(self.url, {"date_from": "2026-12-09"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+
+    def test_null_deadline_allowed(self):
+        response = self.client.post(
+            self.url,
+            {"title": "QA", "due_date": "2026-12-09", "deadline": None},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)

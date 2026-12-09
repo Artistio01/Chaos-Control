@@ -5,6 +5,7 @@ from django.db import models
 class Task(models.Model):
     class Priority(models.TextChoices):
         NONE = "none", "Нет"
+        LOW = "low", "Низкий"
         MEDIUM = "medium", "Средний"
         HIGH = "high", "Высокий"
 
@@ -17,6 +18,10 @@ class Task(models.Model):
     description = models.TextField(blank=True)
     due_date = models.DateField()
     due_time = models.TimeField(null=True, blank=True)
+    due_end_time = models.TimeField(null=True, blank=True)
+    deadline = models.DateField(null=True, blank=True)
+    deadline_time = models.TimeField(null=True, blank=True)
+    
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.TODO
     )

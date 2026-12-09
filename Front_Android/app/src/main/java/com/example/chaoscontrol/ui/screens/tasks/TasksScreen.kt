@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import androidx.compose.material3.Scaffold
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.collectAsState
@@ -33,14 +38,23 @@ fun TasksScreen(
     onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
     tasksViewModel: TasksViewModel = viewModel(),
-    onSelectTab: (String) -> Unit = {}
+    onSelectTab: (String) -> Unit = {},
+    selectedDate: LocalDate = LocalDate.now(),
+    onDateChange: (LocalDate) -> Unit = {}
 ) {
     val uiState by tasksViewModel.uiState.collectAsState()
-    val tasks = uiState.tasks
 
-    LaunchedEffect(Unit) {
-        tasksViewModel.loadTasks()
+    val tasks = uiState.tasks.filter {
+        it.dueDate == selectedDate
     }
+
+    LaunchedEffect(selectedDate) {
+        tasksViewModel.loadTasks(
+            from = selectedDate,
+            to = selectedDate
+        )
+    }
+
     var selectedDescription by remember {
         mutableStateOf("")
     }
@@ -70,6 +84,49 @@ fun TasksScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
 
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = {
+                        onDateChange(selectedDate.minusDays(1))
+                    },
+                    enabled = !uiState.isLoading
+                ) {
+                    Text(
+                        text = "<",
+                        fontFamily = UndertaleFont,
+                        color = CyanAccent,
+                        fontSize = 20.sp
+                    )
+                }
+
+                Text(
+                    text = selectedDate.format(
+                        DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                    ),
+                    fontFamily = UndertaleFont,
+                    color = Color.White,
+                    fontSize = 16.sp
+                )
+
+                TextButton(
+                    onClick = {
+                        onDateChange(selectedDate.plusDays(1))
+                    },
+                    enabled = !uiState.isLoading
+                ) {
+                    Text(
+                        text = ">",
+                        fontFamily = UndertaleFont,
+                        color = CyanAccent,
+                        fontSize = 20.sp
+                    )
+                }
+            }
+
             // Состояние загрузки
             if (uiState.isLoading) {
                 CircularProgressIndicator(
@@ -87,7 +144,13 @@ fun TasksScreen(
                 )
 
                 TextButton(
-                    onClick = { tasksViewModel.loadTasks() }
+                    onClick = {
+                        tasksViewModel.loadTasks(
+                            from = selectedDate,
+                            to = selectedDate
+                        )
+                    },
+                    enabled = !uiState.isLoading
                 ) {
                     Text(
                         text = "ПОВТОРИТЬ",
@@ -120,7 +183,10 @@ fun TasksScreen(
                     },
 
                     onPriorityClick = {
-                        // Приоритет пока не поддерживается backend
+                        tasksViewModel.setPriority(
+                            task.id,
+                            task.priority.next()
+                        )
                     },
 
                     onDescriptionClick = {

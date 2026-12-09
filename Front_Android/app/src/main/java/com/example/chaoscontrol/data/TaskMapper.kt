@@ -12,6 +12,14 @@ fun TaskDto.toTask(): Task {
         description = description,
         dueDate = LocalDate.parse(dueDate),
         dueTime = dueTime?.let { LocalTime.parse(it) },
-        status = status
+        dueEndTime = dueEndTime?.let { LocalTime.parse(it) },
+        deadline = deadline?.let {
+            LocalDate.parse(it)
+        },
+        deadlineTime = deadlineTime?.let {
+            LocalTime.parse(it)
+        },
+        status = status,
+        priority = TaskPriority.fromApi(priority)
     )
 }

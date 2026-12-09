@@ -1,4 +1,5 @@
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .models import User
@@ -13,7 +14,10 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         user = User(username=data.get("username"), email=data.get("email", ""))
-        validate_password(data["password"], user)
+        try:
+            validate_password(data["password"], user)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({"password": list(e.messages)})
         return data
 
     def create(self, validated_data):
