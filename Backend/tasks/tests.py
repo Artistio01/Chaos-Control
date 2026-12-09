@@ -293,3 +293,52 @@ class TaskEndTimeTests(APITestCase):
             "deadline_time": "18:00",
         }, format="json")
         self.assertEqual(response.status_code, 400)
+
+class TaskStrictDateTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="datetester", password="testpassword123"
+        )
+        self.client.force_authenticate(self.user)
+        self.url = reverse("task-list")
+
+    def test_create_without_leading_zero_returns_400(self):
+        response = self.client.post(
+            self.url, {"title": "QA", "due_date": "2026-12-9"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("due_date", response.data)
+
+    def test_deadline_without_leading_zero_returns_400(self):
+        response = self.client.post(
+            self.url,
+            {"title": "QA", "due_date": "2026-12-09", "deadline": "2026-12-1"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("deadline", response.data)
+
+    def test_filter_without_leading_zero_returns_400(self):
+        response = self.client.get(self.url, {"date_from": "2026-12-9"})
+        self.assertEqual(response.status_code, 400)
+        response = self.client.get(self.url, {"date_to": "2026-1-31"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_padded_dates_still_work(self):
+        response = self.client.post(
+            self.url,
+            {"title": "QA", "due_date": "2026-12-09", "deadline": "2026-12-11"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        response = self.client.get(self.url, {"date_from": "2026-12-09"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+
+    def test_null_deadline_allowed(self):
+        response = self.client.post(
+            self.url,
+            {"title": "QA", "due_date": "2026-12-09", "deadline": None},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)

@@ -1,6 +1,7 @@
 from rest_framework import permissions, viewsets, serializers
 
 from .models import Task
+from .fields import StrictDateField
 from .serializers import TaskSerializer
 
 class TaskViewSet(viewsets.ModelViewSet):
@@ -15,7 +16,7 @@ class TaskViewSet(viewsets.ModelViewSet):
             value = params.get(name)
             if value:
                 try:
-                    date = serializers.DateField().run_validation(value)
+                    date = StrictDateField().run_validation(value)
                 except serializers.ValidationError as error:
                     raise serializers.ValidationError({name: error.detail})
                 queryset = queryset.filter(**{lookup: date})
