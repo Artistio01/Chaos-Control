@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.chaoscontrol.data.Task
 import java.time.LocalDate
@@ -204,7 +205,12 @@ fun CalendarScreen(
                             fontFamily = UndertaleFont,
                             fontSize = 15.sp,
                             color = Color.White,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            textDecoration = if (event.isCompleted) {
+                                TextDecoration.LineThrough
+                            } else {
+                                TextDecoration.None
+                            }
                         )
 
                         if (event.priority != TaskPriority.NONE) {
@@ -326,7 +332,12 @@ fun CalendarScreen(
                                     text = event.title,
                                     fontFamily = UndertaleFont,
                                     fontSize = 15.sp,
-                                    color = Color.White
+                                    color = Color.White,
+                                    textDecoration = if (event.isCompleted) {
+                                        TextDecoration.LineThrough
+                                    } else {
+                                        TextDecoration.None
+                                    }
                                 )
                             }
 
