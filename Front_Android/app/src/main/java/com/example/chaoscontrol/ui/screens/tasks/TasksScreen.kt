@@ -1,6 +1,8 @@
 
 package com.example.chaoscontrol.ui.screens.tasks
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -243,27 +245,37 @@ fun TasksScreen(
                     fontSize = 14.sp
                 )
             }
-            tasks.forEach { task ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
 
 
-                TaskCard(
-                    task = task,
-                    onCheckedChange = { checked ->
-                        tasksViewModel.setCompleted(task.id, checked)
-                    },
+                tasks.forEach { task ->
 
-                    onPriorityClick = {
-                        tasksViewModel.setPriority(
-                            task.id,
-                            task.priority.next()
-                        )
-                    },
 
-                    onDescriptionClick = {
-                        editingTask = task
-                    }
-                )
+                    TaskCard(
+                        task = task,
+                        onCheckedChange = { checked ->
+                            tasksViewModel.setCompleted(task.id, checked)
+                        },
 
+                        onPriorityClick = {
+                            tasksViewModel.setPriority(
+                                task.id,
+                                task.priority.next()
+                            )
+                        },
+
+                        onDescriptionClick = {
+                            editingTask = task
+                        }
+                    )
+
+                }
             }
         }
     }
