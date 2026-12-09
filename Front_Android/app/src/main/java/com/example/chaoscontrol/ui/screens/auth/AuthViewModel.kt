@@ -58,12 +58,15 @@ class AuthViewModel(
 
     fun register(username: String, password: String, confirmPassword: String, onSuccess: () -> Unit) {
         val cleanUsername = username.trim()
-
-        // 1. Локальная проверка всех требований на фронтенде
-        val validationError = validateRegistrationInput(cleanUsername, password, confirmPassword)
-        if (validationError != null) {
-            _uiState.update { it.copy(errorMessage = validationError) }
-            return
+        when {
+            cleanUsername.isBlank() || password.isBlank() || confirmPassword.isBlank() -> {
+                _uiState.update { it.copy(errorMessage = "Заполните все поля") }
+                return
+            }
+            password != confirmPassword -> {
+                _uiState.update { it.copy(errorMessage = "Пароли не совпадают") }
+                return
+            }
         }
 
         // 2. Отправка запроса на сервер

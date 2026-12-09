@@ -65,7 +65,10 @@ fun TaskCard(
     UndertaleCardBox(
         modifier = modifier
             .fillMaxWidth()
-            .height(67.dp),
+            .height(67.dp)
+            .clickable {
+                onDescriptionClick()
+            },
         isCompleted = isCompleted,
         accentColor = accentColor
     ) {
