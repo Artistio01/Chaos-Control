@@ -534,7 +534,7 @@ private fun calculateTaskPlacements(
 }
 
 @Composable
-private fun CalendarEventDialog(
+fun CalendarEventDialog(
     dialogTitle: String,
     initial: Task,
     onDismiss: () -> Unit,

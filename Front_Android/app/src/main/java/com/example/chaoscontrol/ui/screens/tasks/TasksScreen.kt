@@ -1,12 +1,15 @@
 
 package com.example.chaoscontrol.ui.screens.tasks
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -29,7 +32,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.sp
+import com.example.chaoscontrol.R
+import com.example.chaoscontrol.data.Task
 import com.example.chaoscontrol.ui.theme.CyanAccent
 import com.example.chaoscontrol.ui.theme.UndertaleFont
 
@@ -62,6 +68,59 @@ fun TasksScreen(
     var showDescriptionDialog by remember {
         mutableStateOf(false)
     }
+
+    var showCreateDialog by remember {
+        mutableStateOf(false)
+    }
+
+    var editingTask by remember {
+        mutableStateOf<Task?>(null)
+    }
+
+    if (showCreateDialog) {
+        CalendarEventDialog(
+            dialogTitle = "Новая запись",
+            isLoading = uiState.isLoading,
+            serverError = uiState.errorMessage,
+            initial = Task(
+                id = 0,
+                title = "",
+                dueDate = selectedDate,
+                dueTime = null
+            ),
+            onDismiss = {
+                showCreateDialog = false
+            },
+            onSave = { created ->
+                tasksViewModel.createTask(created) {
+                    showCreateDialog = false
+                }
+            }
+        )
+    }
+
+    editingTask?.let { task ->
+        CalendarEventDialog(
+            dialogTitle = "Редактировать",
+            isLoading = uiState.isLoading,
+            serverError = uiState.errorMessage,
+            initial = task,
+            onDismiss = {
+                editingTask = null
+            },
+            onSave = { updated ->
+                tasksViewModel.updateTask(updated) {
+                    editingTask = null
+                }
+            },
+            onDelete = {
+                tasksViewModel.deleteTask(task.id) {
+                    editingTask = null
+                }
+            }
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBgColor,
@@ -73,6 +132,17 @@ fun TasksScreen(
                     onTabClick = onSelectTab
                 )
             }
+        },
+        floatingActionButton = {
+            Image(
+                painter = painterResource(R.drawable.pixel_add_button),
+                contentDescription = "Добавить задачу",
+                modifier = Modifier
+                    .size(46.dp)
+                    .clickable {
+                        showCreateDialog = true
+                    }
+            )
         }
     ) { innerPadding ->
 
@@ -190,8 +260,7 @@ fun TasksScreen(
                     },
 
                     onDescriptionClick = {
-                        selectedDescription = task.description
-                        showDescriptionDialog = true
+                        editingTask = task
                     }
                 )
 
