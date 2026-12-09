@@ -45,19 +45,19 @@ fun TaskCard(
 
     val today = LocalDate.now()
 
-    val deadlineDate = when (task.dueDate) {
-        today -> "Сегодня"
-        today.plusDays(1) -> "Завтра"
-        else -> task.dueDate.format(
-            DateTimeFormatter.ofPattern("dd/MM")
-        )
+    val deadlineDate = task.deadline?.let { date ->
+        when (date) {
+            today -> "Сегодня"
+            today.plusDays(1) -> "Завтра"
+            else -> date.format(
+                DateTimeFormatter.ofPattern("dd/MM")
+            )
+        }
     }
 
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-    val deadlineTime = (
-            task.dueEndTime ?: task.dueTime
-            )?.format(timeFormatter)
+    val deadlineTime = task.deadlineTime?.format(timeFormatter)
 
     val textColor = Color(0xFFE6E6E6)
     val descriptionColor = Color(0xFFBDBDBD)

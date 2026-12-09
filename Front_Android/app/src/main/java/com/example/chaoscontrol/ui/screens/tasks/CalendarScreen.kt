@@ -10,6 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.chaoscontrol.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
@@ -23,44 +26,33 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.chaoscontrol.data.Task
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.ResolverStyle
+import java.time.format.DateTimeFormatter
+import java.time.Duration
+import java.util.Locale
 import com.example.chaoscontrol.data.TaskPriority
 import com.example.chaoscontrol.ui.components.RetroTextField
 import com.example.chaoscontrol.ui.theme.*
-import java.time.format.DateTimeFormatter
-import java.time.Duration
+
 
 @Composable
 fun CalendarScreen(
     onOpenMenu: () -> Unit = {},
     onSelectTab: (String) -> Unit = {},
-    tasksViewModel: TasksViewModel = viewModel()
+    tasksViewModel: TasksViewModel = viewModel(),
+    selectedDate: LocalDate = LocalDate.now(),
+    onDateChange: (LocalDate) -> Unit = {}
 ) {
     val uiState by tasksViewModel.uiState.collectAsState()
     val events = uiState.tasks
 
-// Выбранная дата календаря
-    var selectedDate by remember {
-        mutableStateOf(LocalDate.now())
-    }
-
-// Загрузка задач за выбранный месяц
-    LaunchedEffect(
-        selectedDate.year,
-        selectedDate.monthValue
-    ) {
-        val firstDay = selectedDate.withDayOfMonth(1)
-        val lastDay = selectedDate.withDayOfMonth(
-            selectedDate.lengthOfMonth()
-        )
-
-        tasksViewModel.loadTasks(
-            from = firstDay,
-            to = lastDay
-        )
+    LaunchedEffect(Unit) {
+        tasksViewModel.loadTasks()
     }
 
     var editingEvent by remember { mutableStateOf<Task?>(null) }
@@ -68,6 +60,13 @@ fun CalendarScreen(
 
     val hours = (0..23).toList()
     val hourHeight = 68.dp
+
+    val deadlineFormatter = DateTimeFormatter.ofPattern(
+        "d MMMM",
+        Locale("ru", "RU")
+    )
+
+    val deadlineTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -80,20 +79,15 @@ fun CalendarScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { if (!uiState.isLoading) {
-                    showCreateDialog = true
-                } },
-                containerColor = CyanAccent,
-                contentColor = Color.Black,
-                shape = CutCornerShape(6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Добавить в календарь",
-                    modifier = Modifier.size(32.dp)
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.pixel_add_button),
+                contentDescription = "Добавить задачу",
+                modifier = Modifier
+                    .size(46.dp)
+                    .clickable {
+                        showCreateDialog = true
+                    }
+            )
         }
     ) { innerPadding ->
         Column(
@@ -112,7 +106,7 @@ fun CalendarScreen(
             ) {
                 TextButton(
                     onClick = {
-                        selectedDate = selectedDate.minusDays(1)
+                        onDateChange(selectedDate.minusDays(1))
                     },
                     enabled = !uiState.isLoading
                 ) {
@@ -135,7 +129,7 @@ fun CalendarScreen(
 
                 TextButton(
                     onClick = {
-                        selectedDate = selectedDate.plusDays(1)
+                        onDateChange(selectedDate.plusDays(1))
                     },
                     enabled = !uiState.isLoading
                 ) {
@@ -168,12 +162,7 @@ fun CalendarScreen(
 
                 TextButton(
                     onClick = {
-                        tasksViewModel.loadTasks(
-                            from = selectedDate.withDayOfMonth(1),
-                            to = selectedDate.withDayOfMonth(
-                                selectedDate.lengthOfMonth()
-                            )
-                        )
+                        tasksViewModel.loadTasks()
                     },
                     enabled = !uiState.isLoading
                 ) {
@@ -216,7 +205,12 @@ fun CalendarScreen(
                             fontFamily = UndertaleFont,
                             fontSize = 15.sp,
                             color = Color.White,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            textDecoration = if (event.isCompleted) {
+                                TextDecoration.LineThrough
+                            } else {
+                                TextDecoration.None
+                            }
                         )
 
                         if (event.priority != TaskPriority.NONE) {
@@ -237,7 +231,18 @@ fun CalendarScreen(
             BoxWithConstraints(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                val availableWidth = maxWidth - 60.dp
+                val deadlineLaneWidth = 34.dp
+
+                val dayDeadlines = events.filter {
+                    it.deadline == selectedDate && !it.isCompleted
+                }
+
+                val availableWidth = maxWidth - 60.dp -
+                        if (dayDeadlines.isNotEmpty()) {
+                            deadlineLaneWidth
+                        } else {
+                            0.dp
+                        }
                 // 1. Фоновая сетка часов (линии и время слева)
                 Column {
                     hours.forEach { hour ->
@@ -300,11 +305,7 @@ fun CalendarScreen(
 
                     val bgColor = AppBgColor
 
-                    val borderColor = if (event.isUrgent) {
-                        CyanAccent
-                    } else {
-                        Color.White
-                    }
+                    val borderColor = Color.White
 
                     Row(
                         modifier = Modifier
@@ -331,13 +332,33 @@ fun CalendarScreen(
                                     text = event.title,
                                     fontFamily = UndertaleFont,
                                     fontSize = 15.sp,
-                                    color = Color.White
+                                    color = Color.White,
+                                    textDecoration = if (event.isCompleted) {
+                                        TextDecoration.LineThrough
+                                    } else {
+                                        TextDecoration.None
+                                    }
                                 )
-                                if (event.isUrgent) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(text = "🔥", fontSize = 13.sp)
-                                }
                             }
+
+                            event.deadline?.let { deadline ->
+                                val time = event.deadlineTime?.format(
+                                    deadlineTimeFormatter
+                                ).orEmpty()
+
+                                Text(
+                                    text = "до ${deadline.format(deadlineFormatter)} $time".trim(),
+                                    fontFamily = UndertaleFont,
+                                    fontSize = 10.sp,
+                                    color = if (event.isOverdue) {
+                                        Color.Gray
+                                    } else {
+                                        Color.LightGray
+                                    },
+                                    maxLines = 1
+                                )
+                            }
+
                             if (event.description.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
@@ -357,6 +378,30 @@ fun CalendarScreen(
                             )
                         }
                     }
+                }
+
+                // Отображение дедлайнов справа от задач
+                dayDeadlines.forEach { task ->
+
+                    val time = task.deadlineTime ?: LocalTime.of(23, 59)
+
+                    val deadlineOffset = (
+                            hourHeight * (time.hour + time.minute / 60f) - 38.dp
+                            ).coerceIn(
+                            0.dp,
+                            hourHeight * 24f - 28.dp
+                        )
+
+                    PixelFlameIcon(
+                        isOverdue = task.isOverdue,
+                        size = 38.dp,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(y = deadlineOffset)
+                            .clickable(enabled = !uiState.isLoading) {
+                                editingEvent = task
+                            }
+                    )
                 }
             }
         }
@@ -524,6 +569,20 @@ private fun CalendarEventDialog(
         )
     }
 
+    var deadlineText by remember {
+        mutableStateOf(
+            initial.deadline?.toString().orEmpty()
+        )
+    }
+
+    var deadlineTimeText by remember {
+        mutableStateOf(
+            initial.deadlineTime?.format(
+                DateTimeFormatter.ofPattern("HH:mm")
+            ).orEmpty()
+        )
+    }
+
     var errorMessage by remember {
         mutableStateOf<String?>(null)
     }
@@ -550,6 +609,9 @@ private fun CalendarEventDialog(
 
         text = {
             Column(
+                modifier = Modifier.verticalScroll(
+                    rememberScrollState()
+                ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 RetroTextField(
@@ -580,6 +642,25 @@ private fun CalendarEventDialog(
                     value = endTimeText,
                     onValueChange = { endTimeText = it },
                     placeholder = "конец (ЧЧ:ММ)"
+                )
+
+                Text(
+                    text = "Дедлайн",
+                    fontFamily = UndertaleFont,
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+
+                RetroTextField(
+                    value = deadlineText,
+                    onValueChange = { deadlineText = it },
+                    placeholder = "дата дедлайна (ГГГГ-ММ-ДД)"
+                )
+
+                RetroTextField(
+                    value = deadlineTimeText,
+                    onValueChange = { deadlineTimeText = it },
+                    placeholder = "время дедлайна (ЧЧ:ММ)"
                 )
 
                 Text(
@@ -639,7 +720,10 @@ private fun CalendarEventDialog(
                         null
                     } else {
                         runCatching {
-                            LocalTime.parse(timeText.trim())
+                            LocalTime.parse(
+                                timeText.trim(),
+                                DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT)
+                            )
                         }.getOrNull()
                     }
 
@@ -647,7 +731,29 @@ private fun CalendarEventDialog(
                         null
                     } else {
                         runCatching {
-                            LocalTime.parse(endTimeText.trim())
+                            LocalTime.parse(
+                                endTimeText.trim(),
+                                DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT)
+                            )
+                        }.getOrNull()
+                    }
+
+                    val deadlineDate = if (deadlineText.isBlank()) {
+                        null
+                    } else {
+                        runCatching {
+                            LocalDate.parse(deadlineText.trim())
+                        }.getOrNull()
+                    }
+
+                    val deadlineTime = if (deadlineTimeText.isBlank()) {
+                        null
+                    } else {
+                        runCatching {
+                            LocalTime.parse(
+                                deadlineTimeText.trim(),
+                                DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT)
+                            )
                         }.getOrNull()
                     }
 
@@ -676,6 +782,18 @@ private fun CalendarEventDialog(
                             errorMessage = "Конец должен быть позже начала"
                         }
 
+                        deadlineText.isNotBlank() && deadlineDate == null -> {
+                            errorMessage = "Некорректная дата дедлайна"
+                        }
+
+                        deadlineTimeText.isNotBlank() && deadlineTime == null -> {
+                            errorMessage = "Некорректное время дедлайна"
+                        }
+
+                        deadlineTime != null && deadlineDate == null -> {
+                            errorMessage = "Укажите дату дедлайна"
+                        }
+
                         else -> {
                             onSave(
                                 initial.copy(
@@ -684,7 +802,9 @@ private fun CalendarEventDialog(
                                     dueDate = date,
                                     dueTime = time,
                                     dueEndTime = endTime,
-                                    priority = priority
+                                    priority = priority,
+                                    deadline = deadlineDate,
+                                    deadlineTime = deadlineTime
                                 )
                             )
                         }

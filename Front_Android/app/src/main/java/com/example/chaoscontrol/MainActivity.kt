@@ -12,6 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import java.time.LocalDate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -62,6 +66,12 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val authViewModel: AuthViewModel = viewModel()
+
+    var selectedDateText by rememberSaveable {
+        mutableStateOf(LocalDate.now().toString())
+    }
+
+    val selectedDate = LocalDate.parse(selectedDateText)
 
     val isAuthorized by RetrofitClient.tokenStorage
         .isAuthorized.collectAsState()
@@ -126,6 +136,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         composable("calendar") {
             CalendarScreen(
+                selectedDate = selectedDate,
+                onDateChange = {
+                    selectedDateText = it.toString()
+                },
                 onOpenMenu = {
                     RetrofitClient.tokenStorage.clearTokens()
 
@@ -146,6 +160,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         composable("tasks") {
             TasksScreen(
+                selectedDate = selectedDate,
+                onDateChange = {
+                    selectedDateText = it.toString()
+                },
                 onLogout = {
                     RetrofitClient.tokenStorage.clearTokens()
 

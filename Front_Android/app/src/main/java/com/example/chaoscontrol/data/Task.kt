@@ -12,6 +12,8 @@ data class Task(
     val dueDate: LocalDate,
     val dueTime: LocalTime? = null,
     val dueEndTime: LocalTime? = null,
+    val deadline: LocalDate? = null,
+    val deadlineTime: LocalTime? = null,
     val status: String = "todo",
     val priority: TaskPriority = TaskPriority.NONE
 ) {
@@ -20,20 +22,38 @@ data class Task(
     val isCompleted: Boolean
         get() = status == "done"
 
-    // Проверка срочности задачи
+    // Точный момент наступления дедлайна
+    val deadlineDateTime: LocalDateTime?
+        get() = deadline?.let {
+            LocalDateTime.of(
+                it,
+                deadlineTime ?: LocalTime.MAX
+            )
+        }
+
+    // Проверка приближения дедлайна
     val isUrgent: Boolean
         get() {
-            val time = dueTime ?: return false
-
             if (isCompleted) return false
 
-            val deadline = LocalDateTime.of(dueDate, time)
+            val target = deadlineDateTime ?: return false
+
             val remaining = Duration.between(
                 LocalDateTime.now(),
-                deadline
+                target
             )
 
             return !remaining.isNegative &&
                     remaining < Duration.ofHours(3)
+        }
+
+    // Проверка просроченного дедлайна
+    val isOverdue: Boolean
+        get() {
+            if (isCompleted) return false
+
+            val target = deadlineDateTime ?: return false
+
+            return LocalDateTime.now().isAfter(target)
         }
 }
