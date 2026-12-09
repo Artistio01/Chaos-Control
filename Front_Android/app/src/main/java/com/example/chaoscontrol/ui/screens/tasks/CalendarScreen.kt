@@ -10,6 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.chaoscontrol.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
@@ -75,20 +78,15 @@ fun CalendarScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { if (!uiState.isLoading) {
-                    showCreateDialog = true
-                } },
-                containerColor = CyanAccent,
-                contentColor = Color.Black,
-                shape = CutCornerShape(6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Добавить в календарь",
-                    modifier = Modifier.size(32.dp)
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.pixel_add_button),
+                contentDescription = "Добавить задачу",
+                modifier = Modifier
+                    .size(46.dp)
+                    .clickable {
+                        showCreateDialog = true
+                    }
+            )
         }
     ) { innerPadding ->
         Column(
