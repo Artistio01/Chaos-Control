@@ -86,18 +86,37 @@ class RemoteAuthRepository(
                 e.response()?.errorBody()?.string().orEmpty()
             )
 
-            when {
-                json.has("detail") ->
-                    json.getString("detail")
+            val messages = mutableListOf<String>()
 
-                json.has("username") ->
-                    json.getJSONArray("username").getString(0)
+            val keys = json.keys()
 
-                json.has("password") ->
-                    json.getJSONArray("password").getString(0)
+            while (keys.hasNext()) {
+                val key = keys.next()
 
-                else -> "Ошибка сервера: ${e.code()}"
+                when (val value = json.opt(key)) {
+                    is org.json.JSONArray -> {
+                        for (i in 0 until value.length()) {
+                            messages.add(value.getString(i))
+                        }
+                    }
+
+                    is String -> {
+                        messages.add(
+                            when (value) {
+                                "No active account found with the given credentials" ->
+                                    "Неверный логин или пароль"
+
+                                else -> value
+                            }
+                        )
+                    }
+                }
             }
+
+            messages.distinct()
+                .joinToString("\n")
+                .ifBlank { "Ошибка сервера: ${e.code()}" }
+
         } catch (ex: Exception) {
             "Ошибка сервера: ${e.code()}"
         }

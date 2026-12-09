@@ -9,8 +9,7 @@ data class LoginRequest(
 // Запрос на регистрацию
 data class RegisterRequest(
     val username: String,
-    val password: String,
-    val email: String? = null
+    val password: String
 )
 
 // Запрос на обновление токена

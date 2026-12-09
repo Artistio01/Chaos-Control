@@ -55,10 +55,6 @@ class AuthViewModel(
                 _uiState.update { it.copy(errorMessage = "Заполните все поля") }
                 return
             }
-            password.length < 8 -> {
-                _uiState.update { it.copy(errorMessage = "Пароль должен быть не короче 8 символов") }
-                return
-            }
             password != confirmPassword -> {
                 _uiState.update { it.copy(errorMessage = "Пароли не совпадают") }
                 return
