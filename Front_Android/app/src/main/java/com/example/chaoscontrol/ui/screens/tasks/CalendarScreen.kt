@@ -27,12 +27,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.chaoscontrol.data.Task
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.ResolverStyle
+import java.time.format.DateTimeFormatter
+import java.time.Duration
 import java.util.Locale
 import com.example.chaoscontrol.data.TaskPriority
 import com.example.chaoscontrol.ui.components.RetroTextField
 import com.example.chaoscontrol.ui.theme.*
-import java.time.format.DateTimeFormatter
-import java.time.Duration
+
 
 @Composable
 fun CalendarScreen(
@@ -709,7 +711,10 @@ private fun CalendarEventDialog(
                         null
                     } else {
                         runCatching {
-                            LocalTime.parse(timeText.trim())
+                            LocalTime.parse(
+                                timeText.trim(),
+                                DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT)
+                            )
                         }.getOrNull()
                     }
 
@@ -717,7 +722,10 @@ private fun CalendarEventDialog(
                         null
                     } else {
                         runCatching {
-                            LocalTime.parse(endTimeText.trim())
+                            LocalTime.parse(
+                                endTimeText.trim(),
+                                DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT)
+                            )
                         }.getOrNull()
                     }
 
@@ -733,7 +741,10 @@ private fun CalendarEventDialog(
                         null
                     } else {
                         runCatching {
-                            LocalTime.parse(deadlineTimeText.trim())
+                            LocalTime.parse(
+                                deadlineTimeText.trim(),
+                                DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT)
+                            )
                         }.getOrNull()
                     }
 
