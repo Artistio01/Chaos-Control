@@ -1,8 +1,11 @@
 from rest_framework import serializers
+from .fields import StrictDateField
 from .models import Task
 
 
 class TaskSerializer(serializers.ModelSerializer):
+    due_date = StrictDateField()
+    deadline = StrictDateField(required=False, allow_null=True)
     class Meta:
         model = Task
         fields = [
@@ -30,4 +33,5 @@ class TaskSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"deadline_time": "Нельзя указать время дедлайна без даты."}
             )
+        
         return attrs
