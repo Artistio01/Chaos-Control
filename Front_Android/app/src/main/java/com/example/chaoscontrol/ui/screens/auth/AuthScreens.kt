@@ -44,6 +44,39 @@ fun WelcomeScreen(
     }
 }
 
+@Composable
+fun ChaosLogo(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Верхний кусок — CHAOS
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(
+                id = com.example.chaoscontrol.R.drawable.chaos_logo
+            ),
+            contentDescription = "Chaos",
+            modifier = Modifier.width(195.dp),
+            contentScale = androidx.compose.ui.layout.ContentScale.FillWidth
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Нижний кусок — CTRL
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(
+                id = com.example.chaoscontrol.R.drawable.cntr_logo
+            ),
+            contentDescription = "Control",
+            modifier = Modifier.width(220.dp),
+            contentScale = androidx.compose.ui.layout.ContentScale.FillWidth
+        )
+    }
+}
+
+
 // 2. ЭКРАН ВХОДА (Login Screen)
 @Composable
 fun LoginScreen(

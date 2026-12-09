@@ -67,4 +67,6 @@ dependencies {
 
     // OkHttp для авторизации и перехвата запросов к backend
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 }
