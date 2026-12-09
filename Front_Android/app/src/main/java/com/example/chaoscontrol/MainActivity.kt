@@ -1,40 +1,39 @@
 package com.example.chaoscontrol
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import java.time.LocalDate
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.chaoscontrol.data.remote.RetrofitClient
 import com.example.chaoscontrol.ui.screens.auth.AuthViewModel
 import com.example.chaoscontrol.ui.screens.auth.LoginScreen
 import com.example.chaoscontrol.ui.screens.auth.RegisterScreen
 import com.example.chaoscontrol.ui.screens.auth.WelcomeScreen
 import com.example.chaoscontrol.ui.screens.tasks.CalendarScreen
+import com.example.chaoscontrol.ui.screens.tasks.TasksScreen
 import com.example.chaoscontrol.ui.theme.AppBgColor
 import com.example.chaoscontrol.ui.theme.ChaosControlTheme
-import com.example.chaoscontrol.ui.theme.CyanAccent
-import com.example.chaoscontrol.ui.components.UnderlinedLink
-import com.example.chaoscontrol.ui.screens.auth.*
-import com.example.chaoscontrol.ui.theme.*
-import com.example.chaoscontrol.ui.screens.tasks.TasksScreen
-import com.example.chaoscontrol.data.remote.RetrofitClient
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,19 +42,26 @@ class MainActivity : ComponentActivity() {
         // Инициализация сетевого клиента
         RetrofitClient.init(applicationContext)
 
+        // Убираем бирюзовую заливку статус-бара
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(
-                CyanAccent.toArgb(),
-                CyanAccent.toArgb()
-            )
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
+
+        // Полностью скрываем верхнюю системную полосу на всех экранах
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.statusBars())
+        }
+
         setContent {
             ChaosControlTheme {
-                Scaffold(
+                androidx.compose.material3.Surface(
                     modifier = Modifier.fillMaxSize(),
-                    containerColor = AppBgColor
-                ) { innerPadding ->
-                    AppNavigation(modifier = Modifier.padding(innerPadding))
+                    color = AppBgColor
+                ) {
+                    AppNavigation(modifier = Modifier.navigationBarsPadding())
                 }
             }
         }
@@ -76,7 +82,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val isAuthorized by RetrofitClient.tokenStorage
         .isAuthorized.collectAsState()
 
-// Возврат на экран входа при истечении сессии
+    // Возврат на экран входа при истечении сессии
     LaunchedEffect(isAuthorized) {
         val route = navController.currentDestination?.route
 
