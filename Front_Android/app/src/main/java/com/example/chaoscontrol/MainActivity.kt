@@ -92,7 +92,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     NavHost(
         navController = navController,
-        startDestination = "welcome",
+        startDestination = if (isAuthorized) "calendar" else "welcome",
         modifier = modifier
     ) {
         composable("welcome") {
