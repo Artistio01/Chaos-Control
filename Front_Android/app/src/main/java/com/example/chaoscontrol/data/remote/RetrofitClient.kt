@@ -2,6 +2,7 @@ package com.example.chaoscontrol.data.remote
 
 import android.content.Context
 import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import com.google.gson.GsonBuilder
@@ -30,13 +31,19 @@ object RetrofitClient {
             .build()
             .create(ApiService::class.java)
 
-        // Основной клиент с автоматической авторизацией
+        // Внутри RetrofitClient.init(context: Context):
+        val logging = okhttp3.logging.HttpLoggingInterceptor().apply {
+            level = okhttp3.logging.HttpLoggingInterceptor.Level.BODY
+        }
+
         val client = OkHttpClient.Builder()
+            .addInterceptor(logging) // <-- покажет точный URL и ответ сервера в Logcat
             .addInterceptor(AuthInterceptor(tokenStorage))
             .authenticator(
                 TokenAuthenticator(tokenStorage, refreshApi)
             )
             .build()
+
 
         api = Retrofit.Builder()
             .baseUrl(ApiConfig.BASE_URL)
